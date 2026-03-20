@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gamification - TimeSkill</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        .page-container { padding: 25px; }
+
+        /* ── Header ── */
+        .page-header {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white; padding: 35px; border-radius: 20px;
+            margin-bottom: 25px; box-shadow: 0 10px 30px rgba(245,158,11,.3);
+            position: relative; overflow: hidden;
+        }
+        .page-header::before {
+            content:''; position:absolute; top:-50%; right:-10%;
+            width:400px; height:400px; background:rgba(255,255,255,.1); border-radius:50%;
+        }
+        .header-content { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px; }
+        .page-title-section { display:flex; align-items:center; gap:20px; }
+        .page-icon { width:70px; height:70px; background:rgba(255,255,255,.2); backdrop-filter:blur(10px); border-radius:18px; display:flex; align-items:center; justify-content:center; font-size:2rem; }
+        .page-title h1 { margin:0; font-size:2.2rem; font-weight:700; }
+        .page-title p  { margin:5px 0 0; opacity:.95; font-size:1.05rem; }
+
+        /* ── Level card ── */
+        .level-card { background:#fff; padding:28px; border-radius:20px; box-shadow:0 4px 20px rgba(0,0,0,.1); margin-bottom:25px; }
+        .level-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:16px; }
+        .level-info { display:flex; align-items:center; gap:20px; }
+        .level-avatar { width:72px; height:72px; border-radius:50%; background:linear-gradient(135deg,#f59e0b,#d97706); display:flex; align-items:center; justify-content:center; font-size:1.8rem; color:#fff; font-weight:700; box-shadow:0 4px 15px rgba(245,158,11,.4); }
+        .level-details h3 { margin:0 0 4px; font-size:1.4rem; color:#1f2937; }
+        .level-number { font-size:1.1rem; color:#f59e0b; font-weight:700; }
+        .tier-badge { display:inline-block; padding:4px 12px; border-radius:20px; font-size:.8rem; font-weight:700; background:#fef3c7; color:#d97706; margin-left:8px; }
+
+        .stats-row { display:flex; gap:24px; flex-wrap:wrap; }
+        .stat-item { display:flex; align-items:center; gap:10px; }
+        .stat-icon { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.2rem; }
+        .stat-icon.xp     { background:rgba(59,130,246,.15); color:#3b82f6; }
+        .stat-icon.gems   { background:rgba(139,92,246,.15); color:#8b5cf6; }
+        .stat-icon.streak { background:rgba(245,158,11,.15); color:#f59e0b; }
+        .stat-icon.tasks  { background:rgba(16,185,129,.15); color:#10b981; }
+        .stat-value { font-size:1.4rem; font-weight:700; color:#1f2937; }
+        .stat-label { font-size:.82rem; color:#6b7280; }
+
+        .xp-progress { margin-top:18px; }
+        .xp-header { display:flex; justify-content:space-between; margin-bottom:8px; font-size:.88rem; color:#6b7280; }
+        .progress-bar { width:100%; height:12px; background:#e5e7eb; border-radius:10px; overflow:hidden; }
+        .progress-fill { height:100%; background:linear-gradient(90deg,#3b82f6,#8b5cf6); border-radius:10px; transition:width .6s ease; width:0%; }
+
+        .checkin-btn { padding:12px 24px; background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; border:none; border-radius:12px; cursor:pointer; font-weight:700; font-size:.95rem; display:flex; align-items:center; gap:8px; transition:all .2s; }
+        .checkin-btn:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 6px 16px rgba(245,158,11,.4); }
+        .checkin-btn:disabled { opacity:.7; cursor:default; }
+
+        /* ── Tabs ── */
+        .tabs { display:flex; gap:4px; background:#f3f4f6; padding:4px; border-radius:14px; margin-bottom:22px; }
+        .tab-btn { flex:1; padding:12px 8px; border:none; background:transparent; border-radius:10px; cursor:pointer; font-size:.88rem; font-weight:600; color:#6b7280; transition:all .2s; white-space:nowrap; }
+        .tab-btn.active { background:#fff; color:#f59e0b; box-shadow:0 2px 8px rgba(0,0,0,.1); }
+        .tab-btn:hover:not(.active) { color:#374151; }
+        .tab-content { display:none; }
+        .tab-content.active { display:block; }
+
+        /* ── Leaderboard ── */
+        .lb-type-btns { display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap; }
+        .lb-type-btn { padding:8px 20px; border:none; border-radius:20px; background:#f3f4f6; color:#6b7280; cursor:pointer; font-size:.85rem; font-weight:600; transition:all .2s; }
+        .lb-type-btn.active { background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; box-shadow:0 4px 12px rgba(245,158,11,.3); }
+
+        .lb-card { background:#fff; border-radius:16px; box-shadow:0 2px 12px rgba(0,0,0,.07); overflow:hidden; }
+        .lb-item { display:flex; align-items:center; gap:14px; padding:14px 20px; border-bottom:1px solid #f3f4f6; transition:background .15s; }
+        .lb-item:last-child { border-bottom:none; }
+        .lb-item:hover { background:#fffbeb; }
+        .lb-item.is-me { background:#fffbeb; border-left:3px solid #f59e0b; }
+        .lb-rank { width:36px; text-align:center; font-size:1.2rem; font-weight:700; }
+        .lb-rank.gold   { color:#f59e0b; }
+        .lb-rank.silver { color:#9ca3af; }
+        .lb-rank.bronze { color:#b45309; }
+        .lb-avatar { width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.1rem; font-weight:700; color:#fff; flex-shrink:0; }
+        .lb-name { font-weight:600; color:#1f2937; font-size:.95rem; }
+        .lb-sub  { font-size:.78rem; color:#9ca3af; margin-top:2px; }
+        .lb-value { margin-left:auto; font-weight:700; color:#f59e0b; font-size:.95rem; }
+        .me-tag { font-size:.7rem; background:#fef3c7; color:#d97706; padding:2px 8px; border-radius:10px; margin-left:6px; font-weight:700; }
+
+        /* My rank banner */
+        .my-rank-banner { background:linear-gradient(135deg,#fef3c7,#fde68a); border-radius:12px; padding:14px 20px; margin-bottom:18px; display:flex; align-items:center; gap:12px; }
+        .my-rank-banner .rank-num { font-size:1.8rem; font-weight:800; color:#d97706; }
+        .my-rank-banner .rank-label { font-size:.85rem; color:#92400e; }
+
+        /* ── Badges ── */
+        .badges-section { margin-bottom:28px; }
+        .section-title { font-size:1.1rem; font-weight:700; color:#1f2937; margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+        .featured-badges { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:24px; }
+        .featured-badge { background:#fff; border-radius:16px; box-shadow:0 2px 12px rgba(0,0,0,.08); padding:20px; text-align:center; min-width:110px; border:2px solid #fde68a; }
+        .featured-badge .b-icon { font-size:2.2rem; margin-bottom:8px; }
+        .featured-badge .b-name { font-size:.78rem; font-weight:700; color:#1f2937; }
+        .featured-badge .b-rarity { font-size:.68rem; color:#f59e0b; margin-top:3px; }
+
+        .all-badges-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:14px; }
+        .badge-card { background:#fff; border-radius:14px; box-shadow:0 2px 10px rgba(0,0,0,.07); padding:18px; text-align:center; transition:all .2s; }
+        .badge-card:hover { transform:translateY(-3px); box-shadow:0 8px 20px rgba(0,0,0,.12); }
+        .badge-card .b-icon { font-size:1.8rem; margin-bottom:8px; }
+        .badge-card .b-name { font-size:.82rem; font-weight:700; color:#1f2937; margin-bottom:4px; }
+        .badge-card .b-date { font-size:.72rem; color:#9ca3af; }
+
+        /* ── Shop ── */
+        .shop-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:18px; }
+        .shop-card { background:#fff; border-radius:16px; box-shadow:0 2px 12px rgba(0,0,0,.07); padding:24px; text-align:center; transition:all .2s; }
+        .shop-card:hover { transform:translateY(-3px); box-shadow:0 10px 24px rgba(0,0,0,.12); }
+        .shop-icon { font-size:2.8rem; margin-bottom:12px; }
+        .shop-name { font-size:1rem; font-weight:700; color:#1f2937; margin-bottom:6px; }
+        .shop-desc { font-size:.82rem; color:#6b7280; margin-bottom:14px; line-height:1.5; }
+        .shop-owned { font-size:.82rem; color:#10b981; font-weight:600; margin-bottom:10px; }
+        .shop-buy-btn { width:100%; padding:11px; background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; border:none; border-radius:10px; cursor:pointer; font-weight:700; font-size:.9rem; transition:all .2s; }
+        .shop-buy-btn:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgba(245,158,11,.4); }
+
+        /* ── Active effects ── */
+        .effects-row { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:20px; }
+        .effect-chip { display:flex; align-items:center; gap:8px; background:linear-gradient(135deg,#ede9fe,#ddd6fe); border-radius:20px; padding:8px 16px; font-size:.85rem; font-weight:600; color:#6d28d9; }
+        .effect-chip .exp-time { font-size:.72rem; opacity:.7; margin-left:4px; }
+
+        /* ── Empty / Loading ── */
+        .no-data { text-align:center; padding:50px 20px; color:#9ca3af; }
+        .no-data i { font-size:2.5rem; display:block; margin-bottom:12px; opacity:.4; }
+
+        @media(max-width:768px){
+            .page-container { padding:15px; }
+            .page-title h1 { font-size:1.6rem; }
+            .stats-row { gap:16px; }
+            .tabs { overflow-x:auto; }
+        }
+    </style>
+</head>
+<body>
+    <div id="sidebarContainer"></div>
+    <div class="main-content">
+        <header class="top-header">
+            <div class="header-left">
+                <button class="mobile-menu-toggle" onclick="toggleMobileSidebar()"><i class="fas fa-bars"></i></button>
+                <h1>Gamification</h1>
+            </div>
+            <div class="header-right"><div id="notificationContainer"></div></div>
+        </header>
+
+        <div class="page-container">
+
+            <!-- Page Header -->
+            <div class="page-header">
+                <div class="header-content">
+                    <div class="page-title-section">
+                        <div class="page-icon">🏆</div>
+                        <div class="page-title">
+                            <h1>Thành Tích & Xếp Hạng</h1>
+                            <p>Tích lũy XP, leo rank và cạnh tranh với bạn bè</p>
+                        </div>
+                    </div>
+                    <button class="checkin-btn" id="checkinBtn" onclick="doCheckin()">
+                        <i class="fas fa-calendar-check"></i> Điểm danh hôm nay (+XP)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Level & Stats Card -->
+            <div class="level-card">
+                <div class="level-header">
+                    <div class="level-info">
+                        <div class="level-avatar" id="levelAvatar">A</div>
+                        <div class="level-details">
+                            <h3 id="userName">Loading...</h3>
+                            <div>
+                                <span class="level-number" id="userLevel">Level —</span>
+                                <span class="tier-badge" id="userTier">—</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stats-row">
+                        <div class="stat-item">
+                            <div class="stat-icon xp"><i class="fas fa-star"></i></div>
+                            <div><div class="stat-value" id="userXP">—</div><div class="stat-label">XP</div></div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon gems"><i class="fas fa-gem"></i></div>
+                            <div><div class="stat-value" id="userGems">—</div><div class="stat-label">Gems</div></div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon streak"><i class="fas fa-fire"></i></div>
+                            <div><div class="stat-value" id="userStreak">—</div><div class="stat-label">Day Streak</div></div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon tasks"><i class="fas fa-check-circle"></i></div>
+                            <div><div class="stat-value" id="userTasks">—</div><div class="stat-label">Tasks Done</div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="xp-progress">
+                    <div class="xp-header">
+                        <span>Tiến độ lên level tiếp theo</span>
+                        <span><span id="currentXP">—</span> / <span id="nextLevelXP">—</span> XP</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="xpProgressBar"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Effects -->
+            <div id="activeEffectsRow" class="effects-row" style="display:none"></div>
+
+            <!-- Tabs: Bảng XH | Huy hiệu | Shop -->
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('leaderboard',this)">🏅 Bảng Xếp Hạng</button>
+                <button class="tab-btn"        onclick="switchTab('badges',this)">🎖️ Huy Hiệu</button>
+                <button class="tab-btn"        onclick="switchTab('shop',this)">🛒 Cửa Hàng Power-up</button>
+            </div>
+
+            <!-- Tab: Leaderboard -->
+            <div class="tab-content active" id="tab-leaderboard">
+                <div id="myRankBanner" class="my-rank-banner" style="display:none">
+                    <div class="rank-num" id="myRankNum">#—</div>
+                    <div>
+                        <div style="font-weight:700;color:#92400e">Hạng của bạn</div>
+                        <div class="rank-label">trong tổng số người dùng</div>
+                    </div>
+                </div>
+                <div class="lb-type-btns">
+                    <button class="lb-type-btn active" data-lb="xp"     onclick="loadLeaderboard('xp',this)">⭐ XP</button>
+                    <button class="lb-type-btn"         data-lb="level"  onclick="loadLeaderboard('level',this)">🏆 Level</button>
+                    <button class="lb-type-btn"         data-lb="streak" onclick="loadLeaderboard('streak',this)">🔥 Streak</button>
+                    <button class="lb-type-btn"         data-lb="tasks"  onclick="loadLeaderboard('tasks',this)">✅ Tasks</button>
+                </div>
+                <div class="lb-card" id="leaderboardList">
+                    <div class="no-data"><i class="fas fa-spinner fa-spin"></i>Đang tải...</div>
+                </div>
+            </div>
+
+            <!-- Tab: Badges -->
+            <div class="tab-content" id="tab-badges">
+                <div class="badges-section">
+                    <div class="section-title"><i class="fas fa-star" style="color:#f59e0b"></i> Huy hiệu nổi bật</div>
+                    <div class="featured-badges" id="featuredBadges">
+                        <div class="no-data" style="padding:20px"><i class="fas fa-spinner fa-spin"></i></div>
+                    </div>
+                    <div class="section-title"><i class="fas fa-shield-alt" style="color:#8b5cf6"></i> Tất cả huy hiệu đã mở</div>
+                    <div class="all-badges-grid" id="allBadgesGrid">
+                        <div class="no-data"><i class="fas fa-spinner fa-spin"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Shop -->
+            <div class="tab-content" id="tab-shop">
+                <div id="activeEffectsShop" style="margin-bottom:20px"></div>
+                <div class="shop-grid" id="shopGrid">
+                    <div class="no-data"><i class="fas fa-spinner fa-spin"></i>Đang tải...</div>
+                </div>
+            </div>
+
+        </div><!-- /page-container -->
+    </div><!-- /main-content -->
+
+    <script src="js/utils.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/sidebar-component.js"></script>
+    <script src="js/notification-component.js"></script>
+    <script>
+    if (!api.isAuthenticated()) { window.location.href = 'login.html'; }
+
+    let currentUser = null;
+    let currentLbType = 'xp';
+
+    const TIERS = [
+        [1,'Newbie','#6b7280'],[6,'Learner','#3b82f6'],
+        [11,'Achiever','#10b981'],[16,'Expert','#f59e0b'],
+        [21,'Master','#ef4444'],[26,'Legend','#8b5cf6']
+    ];
+    const AVATAR_COLORS = ['#667eea','#f59e0b','#10b981','#ef4444','#8b5cf6','#06b6d4','#ec4899'];
+
+    function getTier(level) {
+        return [...TIERS].reverse().find(([lvl]) => level >= lvl) || TIERS[0];
+    }
+
+    function avatarColor(name) {
+        let h = 0; for (let c of (name||'A')) h = c.charCodeAt(0) + ((h<<5)-h);
+        return AVATAR_COLORS[Math.abs(h) % AVATAR_COLORS.length];
+    }
+
+    // ── Init ──────────────────────────────────────────────────────────────────
+    async function init() {
+        currentUser = api.getUser();
+        SidebarComponent.inject('gamification', currentUser);
+        NotificationComponent.inject('notificationContainer');
+        NotificationComponent.loadNotifications();
+        NotificationComponent.startAutoRefresh();
+
+        await Promise.all([
+            loadGamificationData(),
+            loadLeaderboard('xp', document.querySelector('[data-lb="xp"]')),
+            loadBadges(),
+            loadShop()
+        ]);
+    }
+
+    // ── Gamification Stats ────────────────────────────────────────────────────
+    async function loadGamificationData() {
+        try {
+            const res = await api.getGamificationStats();
+            if (!res.success) return;
+            const s = res.data;
+
+            const name = currentUser?.fullName || currentUser?.username || 'Bạn';
+            const lv   = s.level || 1;
+            const tier = getTier(lv);
+
+            document.getElementById('userName').textContent    = name;
+            document.getElementById('levelAvatar').textContent = name.charAt(0).toUpperCase();
+            document.getElementById('levelAvatar').style.background = `linear-gradient(135deg,${avatarColor(name)},${avatarColor(name+'x')})`;
+            document.getElementById('userLevel').textContent   = 'Level ' + lv;
+            document.getElementById('userTier').textContent    = tier[1];
+            document.getElementById('userTier').style.color    = tier[2];
+            document.getElementById('userXP').textContent      = utils.formatNumber(s.xp || 0);
+            document.getElementById('userGems').textContent    = utils.formatNumber(s.gems || 0);
+            document.getElementById('userStreak').textContent  = (s.streak?.current || 0) + ' 🔥';
+            document.getElementById('userTasks').textContent   = utils.formatNumber(s.stats?.tasksCompleted || 0);
+
+            // XP bar
+            const curXP = s.xp || 0;
+            const nxtXP = s.nextLevelXP || 1000;
+            const lvXP  = s.currentLevelXP || 0;
+            const pct   = nxtXP > lvXP ? Math.min(100, Math.round((curXP-lvXP)/(nxtXP-lvXP)*100)) : 100;
+            setTimeout(() => { document.getElementById('xpProgressBar').style.width = pct + '%'; }, 200);
+            document.getElementById('currentXP').textContent  = utils.formatNumber(curXP);
+            document.getElementById('nextLevelXP').textContent = utils.formatNumber(nxtXP);
+
+            // Active effects
+            const effects = (s.activeEffects || []).filter(e => new Date(e.expiresAt) > new Date());
+            if (effects.length) {
+                const row = document.getElementById('activeEffectsRow');
+                row.style.display = 'flex';
+                row.innerHTML = effects.map(e => {
+                    const left = Math.round((new Date(e.expiresAt) - new Date()) / 3600000);
+                    const label = { '2x_xp':'⚡ 2x XP đang hoạt động', 'streak_freeze':'❄️ Streak Freeze', 'extra_time':'⏰ Extra Time' }[e.type] || e.type;
+                    return `<div class="effect-chip">${label}<span class="exp-time">còn ${left}h</span></div>`;
+                }).join('');
+            }
+
+            updateCheckinBtn(s.checkedInToday);
+        } catch(e) { console.error('loadGamificationData:', e); }
+    }
+
+    function updateCheckinBtn(done) {
+        const btn = document.getElementById('checkinBtn');
+        if (!btn) return;
+        if (done) {
+            btn.innerHTML = '<i class="fas fa-check"></i> Đã điểm danh hôm nay';
+            btn.disabled = true; btn.style.opacity = '.7';
+        } else {
+            btn.innerHTML = '<i class="fas fa-calendar-check"></i> Điểm danh hôm nay (+XP)';
+            btn.disabled = false; btn.style.opacity = '1';
+        }
+    }
+
+    async function doCheckin() {
+        const btn = document.getElementById('checkinBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang điểm danh...';
+        try {
+            const res = await api.dailyCheckin();
+            if (res.success) {
+                utils.showToast('✅ Điểm danh thành công! +' + (res.data?.xpEarned || 50) + ' XP', 'success');
+                await loadGamificationData();
+            } else {
+                utils.showToast(res.message || 'Đã điểm danh rồi!', 'info');
+                updateCheckinBtn(true);
+            }
+        } catch(e) { utils.showToast('Lỗi kết nối', 'error'); btn.disabled = false; }
+    }
+
+    // ── Leaderboard ───────────────────────────────────────────────────────────
+    async function loadLeaderboard(type, btnEl) {
+        currentLbType = type;
+        document.querySelectorAll('.lb-type-btn').forEach(b => b.classList.remove('active'));
+        if (btnEl) btnEl.classList.add('active');
+
+        const container = document.getElementById('leaderboardList');
+        container.innerHTML = '<div class="no-data"><i class="fas fa-spinner fa-spin fa-2x"></i></div>';
+
+        try {
+            const res = await api.getLeaderboard(type, 20);
+            const list = (res.success ? (res.data?.leaderboard || res.data || []) : []);
+            const myRank = res.data?.currentUserRank;
+
+            if (myRank) {
+                document.getElementById('myRankBanner').style.display = 'flex';
+                document.getElementById('myRankNum').textContent = '#' + myRank;
+            }
+
+            if (!list.length) { container.innerHTML = '<div class="no-data"><i class="fas fa-trophy"></i>Chưa có dữ liệu</div>'; return; }
+
+            const myId = currentUser?._id || currentUser?.id;
+            container.innerHTML = list.map((u, i) => {
+                const uData  = u.user || u;
+                const uid    = uData._id || uData.id || u._id;
+                const isMe   = uid === myId;
+                const name   = uData.fullName || uData.username || 'Ẩn danh';
+                const initials = name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+                const bg     = avatarColor(name);
+                const rank   = u.rank || (i + 1);
+                const rankIcon = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank;
+                const rankCls  = rank === 1 ? 'gold' : rank === 2 ? 'silver' : rank === 3 ? 'bronze' : '';
+                const value  = type === 'xp'     ? utils.formatNumber(u.xp || uData.xp || 0) + ' XP'
+                             : type === 'level'  ? 'Level ' + (u.level || uData.level || 1)
+                             : type === 'streak' ? (u.streak?.current || uData.streak?.current || 0) + ' 🔥'
+                             : utils.formatNumber(u.stats?.tasksCompleted || uData.stats?.tasksCompleted || 0) + ' tasks';
+                return `
+                <div class="lb-item${isMe?' is-me':''}">
+                    <div class="lb-rank ${rankCls}">${rankIcon}</div>
+                    <div class="lb-avatar" style="background:${bg}">${initials}</div>
+                    <div style="flex:1;min-width:0">
+                        <div class="lb-name">${name}${isMe?'<span class="me-tag">Bạn</span>':''}</div>
+                        <div class="lb-sub">Level ${u.level || uData.level || 1}</div>
+                    </div>
+                    <div class="lb-value">${value}</div>
+                </div>`;
+            }).join('');
+        } catch(e) { container.innerHTML = '<div class="no-data"><i class="fas fa-exclamation-circle"></i>Không thể tải</div>'; }
+    }
+
+    // ── Badges ────────────────────────────────────────────────────────────────
+    async function loadBadges() {
+        try {
+            const res = await api.getGamificationStats();
+            if (!res.success) return;
+            const s = res.data;
+
+            // Featured badges
+            const featured = s.featuredBadges || [];
+            const featEl = document.getElementById('featuredBadges');
+            if (featured.length) {
+                featEl.innerHTML = featured.map(b => {
+                    const badge = b.achievement || b;
+                    const rarityLabel = { common:'Phổ thông', rare:'Hiếm', epic:'Epic', legendary:'Huyền thoại' }[badge.rarity] || '';
+                    return `<div class="featured-badge">
+                        <div class="b-icon">${badge.icon || '🏅'}</div>
+                        <div class="b-name">${badge.name || ''}</div>
+                        <div class="b-rarity">${rarityLabel}</div>
+                    </div>`;
+                }).join('');
+            } else {
+                featEl.innerHTML = '<div class="no-data" style="padding:16px"><i class="fas fa-star" style="font-size:1.5rem"></i><p style="font-size:.85rem">Chưa có huy hiệu nổi bật</p></div>';
+            }
+
+            // All unlocked achievements as badges
+            const achRes = await api.getAchievements();
+            const unlocked = (achRes.success ? achRes.data || [] : []).filter(a => a.isCompleted);
+            const allEl = document.getElementById('allBadgesGrid');
+            if (unlocked.length) {
+                allEl.innerHTML = unlocked.map(a => {
+                    const date = a.unlockedAt ? new Date(a.unlockedAt).toLocaleDateString('vi-VN') : '';
+                    return `<div class="badge-card">
+                        <div class="b-icon">${a.icon || '🏅'}</div>
+                        <div class="b-name">${a.name}</div>
+                        ${date ? `<div class="b-date">Mở ngày ${date}</div>` : ''}
+                        <div style="font-size:.7rem;margin-top:6px;padding:2px 8px;border-radius:10px;display:inline-block;background:#ede9fe;color:#6d28d9;font-weight:700">${({common:'Phổ thông',rare:'Hiếm',epic:'Epic',legendary:'Huyền thoại'}[a.rarity]||a.rarity)}</div>
+                    </div>`;
+                }).join('');
+            } else {
+                allEl.innerHTML = '<div class="no-data"><i class="fas fa-shield-alt"></i><p>Chưa mở khóa huy hiệu nào<br><small>Hoàn thành thành tích để nhận huy hiệu!</small></p></div>';
+            }
+        } catch(e) { console.error('loadBadges:', e); }
+    }
+
+    // ── Shop ──────────────────────────────────────────────────────────────────
+    async function loadShop() {
+        const container = document.getElementById('shopGrid');
+        try {
+            const res = await api.getGamificationStats();
+            const powerUps = res.data?.powerUps || [];
+            const activeEffects = (res.data?.activeEffects || []).filter(e => new Date(e.expiresAt) > new Date());
+
+            // Show active effects in shop tab
+            const shopEffEl = document.getElementById('activeEffectsShop');
+            if (activeEffects.length) {
+                shopEffEl.innerHTML = `<div style="background:#ede9fe;border-radius:12px;padding:14px 18px;margin-bottom:4px">
+                    <div style="font-weight:700;color:#6d28d9;margin-bottom:8px">⚡ Đang hoạt động</div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap">
+                        ${activeEffects.map(e => {
+                            const left = Math.round((new Date(e.expiresAt)-new Date())/3600000);
+                            const label = {'2x_xp':'2x XP Boost','streak_freeze':'Streak Freeze','extra_time':'Extra Time'}[e.type]||e.type;
+                            return `<span style="background:#fff;border-radius:20px;padding:4px 12px;font-size:.82rem;font-weight:600;color:#6d28d9">✅ ${label} – còn ${left}h</span>`;
+                        }).join('')}
+                    </div>
+                </div>`;
+            }
+
+            const SHOP = [
+                { type:'2x_xp',        icon:'⚡', name:'2x XP Boost',    desc:'Nhân đôi XP nhận được trong 24 giờ', price:100 },
+                { type:'streak_freeze', icon:'❄️', name:'Streak Freeze',  desc:'Bảo vệ streak khi lỡ check-in 1 ngày', price:50 },
+                { type:'extra_time',    icon:'⏰', name:'Extra Time',     desc:'Gia hạn thêm 2 giờ cho mọi deadline', price:75 },
+                { type:'auto_reminder', icon:'🔔', name:'Auto Reminder',  desc:'Nhắc nhở thông minh tự động trong 7 ngày', price:150 },
+            ];
+
+            container.innerHTML = SHOP.map(item => {
+                const owned = powerUps.find(p => p.type === item.type);
+                const qty   = owned?.quantity || 0;
+                return `<div class="shop-card">
+                    <div class="shop-icon">${item.icon}</div>
+                    <div class="shop-name">${item.name}</div>
+                    <div class="shop-desc">${item.desc}</div>
+                    ${qty > 0 ? `<div class="shop-owned">✅ Đang có: ${qty} lần</div>` : ''}
+                    <button class="shop-buy-btn" onclick="buyItem('${item.type}','${item.name}',${item.price})">
+                        Mua – ${item.price} 💎
+                    </button>
+                </div>`;
+            }).join('');
+        } catch(e) { container.innerHTML = '<div class="no-data"><i class="fas fa-exclamation-circle"></i>Không thể tải cửa hàng</div>'; }
+    }
+
+    async function buyItem(type, name, price) {
+        if (!confirm(`Mua "${name}" với giá ${price} 💎?`)) return;
+        try {
+            const res = await api.buyShopItem('powerup', type);
+            if (res.success) {
+                utils.showToast(`✅ Mua "${name}" thành công!`, 'success');
+                await loadShop();
+                await loadGamificationData();
+            } else {
+                utils.showToast(res.message || 'Không đủ Gems!', 'error');
+            }
+        } catch(e) { utils.showToast('Lỗi kết nối', 'error'); }
+    }
+
+    // ── Tab switching ─────────────────────────────────────────────────────────
+    function switchTab(tab, btn) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('tab-' + tab).classList.add('active');
+        if (btn) btn.classList.add('active');
+    }
+
+    function toggleMobileSidebar() {
+        document.querySelector('.sidebar')?.classList.toggle('open');
+    }
+
+    init();
+    </script>
+</body>
+</html>

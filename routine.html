@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Routine - TimeSkill</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        .page-container { padding: 25px; }
+
+        /* Page Header */
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; padding: 35px; border-radius: 20px;
+            margin-bottom: 25px; box-shadow: 0 10px 30px rgba(102,126,234,0.3);
+            position: relative; overflow: hidden;
+        }
+        .page-header::before {
+            content: ''; position: absolute; top: -50%; right: -10%;
+            width: 400px; height: 400px; background: rgba(255,255,255,0.1); border-radius: 50%;
+        }
+        .header-content {
+            position: relative; z-index: 1; display: flex;
+            align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;
+        }
+        .page-title-section { display: flex; align-items: center; gap: 20px; }
+        .page-icon {
+            width: 70px; height: 70px; background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px); border-radius: 18px;
+            display: flex; align-items: center; justify-content: center; font-size: 2rem;
+        }
+        .page-title h1 { margin: 0; font-size: 2.2rem; font-weight: 700; }
+        .page-title p { margin: 5px 0 0 0; opacity: 0.95; font-size: 1.05rem; }
+
+        /* Date Navigator */
+        .date-navigator {
+            background: white; padding: 20px 30px; border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08); margin-bottom: 25px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .date-info { flex: 1; text-align: center; }
+        .current-date { font-size: 1.4rem; font-weight: 700; color: #1f2937; margin-bottom: 5px; }
+        .day-name { font-size: 1rem; color: #6b7280; }
+        .date-nav-btn {
+            background: #f3f4f6; border: none; width: 40px; height: 40px;
+            border-radius: 10px; cursor: pointer; transition: all 0.3s;
+            display: flex; align-items: center; justify-content: center; color: #667eea; font-size: 1.1rem;
+        }
+        .date-nav-btn:hover { background: #667eea; color: white; transform: scale(1.05); }
+
+        /* Progress bar */
+        .progress-card {
+            background: white; padding: 20px 25px; border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08); margin-bottom: 25px;
+            display: flex; align-items: center; gap: 20px;
+        }
+        .progress-info { flex: 1; }
+        .progress-label-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.9rem; color: #374151; }
+        .progress-bar-wrap { height: 10px; background: #e5e7eb; border-radius: 10px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #667eea, #10b981); border-radius: 10px; transition: width 0.6s ease; }
+        .progress-percent { font-size: 1.6rem; font-weight: 700; color: #667eea; min-width: 55px; text-align: right; }
+
+        /* Mood Tracker */
+        .mood-section {
+            background: white; padding: 25px 30px; border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08); margin-bottom: 25px;
+        }
+        .mood-title { font-size: 1.1rem; font-weight: 700; color: #1f2937; margin-bottom: 15px; }
+        .mood-selector { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
+        .mood-btn {
+            background: none; border: 2px solid #e5e7eb; width: 64px; height: 64px;
+            border-radius: 50%; cursor: pointer; font-size: 2rem; transition: all 0.3s;
+            display: flex; align-items: center; justify-content: center; flex-direction: column;
+        }
+        .mood-btn span.mood-label { font-size: 0.6rem; color: #9ca3af; margin-top: 2px; display: none; }
+        .mood-btn:hover { transform: scale(1.1); border-color: #667eea; }
+        .mood-btn:hover span.mood-label { display: block; }
+        .mood-btn.selected { border-color: #667eea; background: rgba(102,126,234,0.12); transform: scale(1.15); }
+        .mood-btn.selected span.mood-label { display: block; color: #667eea; font-weight: 600; }
+
+        /* Timeline Section */
+        .timeline-section {
+            background: white; padding: 30px; border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08); margin-bottom: 25px;
+        }
+        .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; gap: 10px; flex-wrap: wrap; }
+        .section-title { font-size: 1.3rem; font-weight: 700; color: #1f2937; display: flex; align-items: center; gap: 10px; margin: 0; }
+        .section-title i { color: #667eea; }
+
+        .timeline { position: relative; padding-left: 40px; }
+        .timeline::before { content: ''; position: absolute; left: 15px; top: 0; bottom: 0; width: 2px; background: #e5e7eb; }
+
+        .timeline-item { position: relative; padding-bottom: 24px; }
+        .timeline-item:last-child { padding-bottom: 0; }
+        .timeline-dot {
+            position: absolute; left: -33px; top: 7px; width: 14px; height: 14px;
+            border-radius: 50%; background: #667eea; border: 3px solid white; box-shadow: 0 0 0 2px #667eea;
+            transition: all 0.3s;
+        }
+        .timeline-item.completed .timeline-dot { background: #10b981; box-shadow: 0 0 0 2px #10b981; }
+
+        .timeline-content {
+            background: #f9fafb; padding: 16px 18px; border-radius: 12px;
+            border: 2px solid #e5e7eb; transition: all 0.3s;
+        }
+        .timeline-content:hover { border-color: #667eea; background: rgba(102,126,234,0.02); }
+        .timeline-item.completed .timeline-content { border-color: #10b981; background: rgba(16,185,129,0.03); }
+
+        .timeline-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+        .timeline-time { font-size: 0.85rem; font-weight: 700; color: #667eea; }
+        .timeline-meta { display: flex; align-items: center; gap: 8px; }
+
+        .category-badge {
+            font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 20px;
+            background: rgba(102,126,234,0.1); color: #667eea;
+        }
+        .default-pin {
+            background: none; border: none; cursor: pointer; font-size: 0.9rem;
+            padding: 2px 4px; border-radius: 4px; transition: opacity 0.2s;
+        }
+        .default-pin.active { opacity: 1; }
+        .default-pin.inactive { opacity: 0.3; }
+        .default-pin:hover { opacity: 1; }
+
+        .timeline-title { font-weight: 600; color: #1f2937; margin-bottom: 4px; font-size: 1rem; }
+        .timeline-item.completed .timeline-title { text-decoration: line-through; color: #9ca3af; }
+        .timeline-desc { font-size: 0.88rem; color: #6b7280; line-height: 1.5; }
+        .timeline-actions { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+        .timeline-btn {
+            padding: 6px 14px; border: none; border-radius: 7px;
+            font-size: 0.8rem; cursor: pointer; transition: all 0.3s; font-weight: 600;
+        }
+        .btn-complete { background: #10b981; color: white; }
+        .btn-complete:hover { background: #059669; }
+        .btn-undo { background: #f3f4f6; color: #374151; }
+        .btn-undo:hover { background: #e5e7eb; }
+        .btn-delete { background: #fee2e2; color: #ef4444; }
+        .btn-delete:hover { background: #ef4444; color: white; }
+
+        /* Seed banner */
+        .seed-banner {
+            border: 2px dashed #667eea; border-radius: 14px; padding: 24px;
+            text-align: center; background: rgba(102,126,234,0.04);
+        }
+        .seed-banner p { color: #6b7280; margin-bottom: 15px; }
+        .seed-banner-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+        /* Habits Section */
+        .habits-section {
+            background: white; padding: 30px; border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08); margin-bottom: 25px;
+        }
+        .habits-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 15px; margin-top: 20px; }
+
+        .habit-card {
+            padding: 20px; border: 2px solid #e5e7eb; border-radius: 14px;
+            transition: all 0.3s; cursor: pointer; position: relative;
+        }
+        .habit-card:hover { border-color: #667eea; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(102,126,234,0.15); }
+        .habit-card.completed { background: linear-gradient(135deg,rgba(16,185,129,0.08),rgba(5,150,105,0.04)); border-color: #10b981; }
+
+        .habit-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .habit-icon {
+            width: 44px; height: 44px; border-radius: 12px;
+            background: linear-gradient(135deg,rgba(102,126,234,0.15),rgba(118,75,162,0.15));
+            display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+        }
+        .habit-checkbox { width: 24px; height: 24px; accent-color: #10b981; cursor: pointer; }
+        .habit-title { font-weight: 600; color: #1f2937; margin-bottom: 6px; font-size: 0.95rem; }
+        .habit-streak { font-size: 0.82rem; color: #6b7280; }
+        .habit-del {
+            position: absolute; top: 8px; right: 8px; background: none; border: none;
+            color: #d1d5db; font-size: 0.85rem; cursor: pointer; border-radius: 4px; padding: 2px 4px;
+            transition: color 0.2s; display: none;
+        }
+        .habit-card:hover .habit-del { display: block; }
+        .habit-del:hover { color: #ef4444; }
+
+        /* Modal */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white; border-radius: 20px; box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            width: 90%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+        }
+        .modal-header {
+            padding: 25px 30px; border-bottom: 1px solid #e5e7eb;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .modal-title { font-size: 1.5rem; font-weight: 700; margin: 0; }
+        .modal-close {
+            background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #9ca3af;
+            width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+            border-radius: 8px; transition: all 0.3s;
+        }
+        .modal-close:hover { background: #f3f4f6; color: #1f2937; }
+        .modal-body { padding: 30px; }
+        .modal-footer { padding: 20px 30px; border-top: 1px solid #e5e7eb; display: flex; gap: 12px; justify-content: flex-end; }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        /* Category icons */
+        .category-icons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+        .cat-btn {
+            padding: 6px 12px; border: 2px solid #e5e7eb; border-radius: 8px;
+            cursor: pointer; font-size: 0.8rem; font-weight: 500; background: white;
+            transition: all 0.2s; color: #374151;
+        }
+        .cat-btn:hover { border-color: #667eea; color: #667eea; }
+        .cat-btn.selected { border-color: #667eea; background: rgba(102,126,234,0.1); color: #667eea; }
+
+        /* Empty state */
+        .empty-timeline { text-align: center; padding: 40px 20px; color: #9ca3af; }
+        .empty-timeline i { font-size: 3rem; opacity: 0.4; margin-bottom: 12px; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-container { padding: 15px; }
+            .page-header { padding: 25px; }
+            .page-title h1 { font-size: 1.6rem; }
+            .habits-grid { grid-template-columns: repeat(2, 1fr); }
+            .mood-selector { gap: 10px; }
+            .mood-btn { width: 52px; height: 52px; font-size: 1.5rem; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div id="sidebarContainer"></div>
+
+    <div class="main-content">
+        <header class="top-header">
+            <div class="header-left">
+                <button class="mobile-menu-toggle" onclick="toggleMobileSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1>Daily Routine</h1>
+            </div>
+            <div class="header-right">
+                <div id="notificationContainer"></div>
+            </div>
+        </header>
+
+        <div class="page-container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <div class="header-content">
+                    <div class="page-title-section">
+                        <div class="page-icon"><i class="fas fa-sun"></i></div>
+                        <div class="page-title">
+                            <h1>Thói Quen Hàng Ngày</h1>
+                            <p>Xây dựng và theo dõi thói quen tích cực</p>
+                        </div>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-light" onclick="openAddActivityModal()">
+                            <i class="fas fa-plus"></i> Thêm hoạt động
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Date Navigator -->
+            <div class="date-navigator">
+                <button class="date-nav-btn" onclick="changeDay(-1)">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <div class="date-info">
+                    <div class="current-date" id="currentDate">–</div>
+                    <div class="day-name" id="dayName">–</div>
+                </div>
+                <button class="date-nav-btn" onclick="changeDay(1)">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+
+            <!-- Progress Card -->
+            <div class="progress-card" id="progressCard" style="display:none;">
+                <div class="progress-info">
+                    <div class="progress-label-row">
+                        <span>Tiến độ hoàn thành hôm nay</span>
+                        <span id="progressText">0 / 0 hoạt động</span>
+                    </div>
+                    <div class="progress-bar-wrap">
+                        <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+                    </div>
+                </div>
+                <div class="progress-percent" id="progressPercent">0%</div>
+            </div>
+
+            <!-- Mood Tracker -->
+            <div class="mood-section">
+                <div class="mood-title">Tâm trạng hôm nay của bạn thế nào?</div>
+                <div class="mood-selector">
+                    <button class="mood-btn" onclick="selectMood('great')" data-mood="great" title="Tuyệt vời">
+                        😄<span class="mood-label">Tuyệt</span>
+                    </button>
+                    <button class="mood-btn" onclick="selectMood('good')" data-mood="good" title="Tốt">
+                        😊<span class="mood-label">Tốt</span>
+                    </button>
+                    <button class="mood-btn" onclick="selectMood('neutral')" data-mood="neutral" title="Ổn">
+                        😐<span class="mood-label">Ổn</span>
+                    </button>
+                    <button class="mood-btn" onclick="selectMood('bad')" data-mood="bad" title="Không tốt">
+                        😔<span class="mood-label">Buồn</span>
+                    </button>
+                    <button class="mood-btn" onclick="selectMood('terrible')" data-mood="terrible" title="Tệ">
+                        😢<span class="mood-label">Tệ</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Timeline -->
+            <div class="timeline-section">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-clock"></i> Lịch trình hôm nay
+                    </h2>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button class="btn btn-sm btn-light" onclick="markAllDone()" title="Đánh dấu tất cả hoàn thành">
+                            <i class="fas fa-check-double"></i> Hoàn thành tất cả
+                        </button>
+                        <button class="btn btn-sm btn-light" onclick="resetAllActivities()" title="Đặt lại tất cả">
+                            <i class="fas fa-redo"></i> Đặt lại
+                        </button>
+                    </div>
+                </div>
+                <div class="timeline" id="timeline">
+                    <div class="empty-timeline">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Đang tải...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Habits Section -->
+            <div class="habits-section">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-check-double"></i> Thói quen cần hoàn thành
+                    </h2>
+                    <button class="btn btn-sm btn-primary" onclick="openAddHabitModal()">
+                        <i class="fas fa-plus"></i> Thêm thói quen
+                    </button>
+                </div>
+                <div class="habits-grid" id="habitsGrid">
+                    <p style="color:#9ca3af;text-align:center;padding:20px;grid-column:1/-1;">Đang tải...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== ADD ACTIVITY MODAL ===== -->
+    <div class="modal" id="activityModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="activityModalTitle">Thêm hoạt động</h2>
+                <button class="modal-close" onclick="closeActivityModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="activityEditId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Thời gian <span style="color:red">*</span></label>
+                        <input type="time" class="form-control" id="activityTime" value="08:00">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Thời lượng (phút)</label>
+                        <input type="number" class="form-control" id="activityDuration" value="30" min="5" max="480">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tiêu đề hoạt động <span style="color:red">*</span></label>
+                    <input type="text" class="form-control" id="activityTitle" placeholder="Nhập tiêu đề...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Danh mục</label>
+                    <div class="category-icons" id="categoryPicker">
+                        <button class="cat-btn selected" data-cat="other" onclick="selectCat(this)">⬜ Khác</button>
+                        <button class="cat-btn" data-cat="sleep" onclick="selectCat(this)">😴 Ngủ</button>
+                        <button class="cat-btn" data-cat="study" onclick="selectCat(this)">📚 Học</button>
+                        <button class="cat-btn" data-cat="exercise" onclick="selectCat(this)">🏃 Thể dục</button>
+                        <button class="cat-btn" data-cat="meal" onclick="selectCat(this)">🍽️ Ăn uống</button>
+                        <button class="cat-btn" data-cat="work" onclick="selectCat(this)">💼 Làm việc</button>
+                        <button class="cat-btn" data-cat="leisure" onclick="selectCat(this)">🎮 Giải trí</button>
+                        <button class="cat-btn" data-cat="social" onclick="selectCat(this)">👥 Xã hội</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Ghi chú</label>
+                    <textarea class="form-control" id="activityNotes" rows="2" placeholder="Mô tả thêm..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.9rem;color:#374151;">
+                        <input type="checkbox" id="activityIsDefault" style="accent-color:#667eea;width:16px;height:16px;">
+                        <span>📌 Ghim làm hoạt động mặc định (tự hiện mỗi ngày)</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeActivityModal()">Hủy</button>
+                <button class="btn btn-primary" onclick="saveActivity()">Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== ADD HABIT MODAL ===== -->
+    <div class="modal" id="habitModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Thêm thói quen</h2>
+                <button class="modal-close" onclick="closeHabitModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Tên thói quen <span style="color:red">*</span></label>
+                    <input type="text" class="form-control" id="habitTitle" placeholder="Ví dụ: Đọc sách 30 phút...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Biểu tượng (emoji)</label>
+                    <input type="text" class="form-control" id="habitIcon" placeholder="⭐" maxlength="4">
+                    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+                        <span style="cursor:pointer;font-size:1.3rem;" onclick="pickEmoji('💧')">💧</span>
+                        <span style="cursor:pointer;font-size:1.3rem;" onclick="pickEmoji('📚')">📚</span>
+                        <span style="cursor:pointer;font-size:1.3rem;" onclick="pickEmoji('🏃')">🏃</span>
+                        <span style="cursor:pointer;font-size:1.3rem;" onclick="pickEmoji('🧘')">🧘</span>
+                        <span style="cursor:pointer;font-size:1.3rem;" onclick="pickEmoji('✍️')">✍️</span>
+                        <span style="cursor:pointer;font-size:1.3rem;" onclick="pickEmoji('🥗')">🥗</span>
+                        <span style="cursor:pointer;font-size:1.3rem;" onclick="pickEmoji('🎯')">🎯</span>
+                        <span style="cursor:pointer;font-size:1.3rem;" onclick="pickEmoji('💪')">💪</span>
+                        <span style="cursor:pointer;font-size:1.3rem;" onclick="pickEmoji('🌞')">🌞</span>
+                        <span style="cursor:pointer;font-size:1.3rem;" onclick="pickEmoji('😴')">😴</span>
+                        <span style="cursor:pointer;font-size:1.3rem;" onclick="pickEmoji('🎵')">🎵</span>
+                        <span style="cursor:pointer;font-size:1.3rem;" onclick="pickEmoji('🧹')">🧹</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeHabitModal()">Hủy</button>
+                <button class="btn btn-primary" onclick="saveHabit()">Thêm</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/sidebar-component.js"></script>
+    <script src="js/notification-component.js"></script>
+    <script>
+        if (!api.isAuthenticated()) window.location.href = 'login.html';
+
+        // ─── State ────────────────────────────────────────────────────────────
+        let currentUser = null;
+        let currentDate = new Date();
+        let dailyRoutine = null;
+        let selectedCategory = 'other';
+
+        // ─── Default activities for first-time users ─────────────────────────
+        const DEFAULT_ACTIVITIES = [
+            { time: '06:00', activity: 'Thức dậy', notes: 'Bắt đầu ngày mới', duration: 10, category: 'other', icon: '🌅', isDefault: true },
+            { time: '06:15', activity: 'Tập thể dục buổi sáng', notes: '30 phút cardio hoặc yoga', duration: 30, category: 'exercise', icon: '🏃', isDefault: true },
+            { time: '07:00', activity: 'Tắm & vệ sinh cá nhân', notes: '', duration: 20, category: 'other', icon: '🚿', isDefault: true },
+            { time: '07:30', activity: 'Ăn sáng', notes: 'Dinh dưỡng cân bằng', duration: 20, category: 'meal', icon: '🍳', isDefault: true },
+            { time: '08:00', activity: 'Học / Làm việc buổi sáng', notes: 'Tập trung vào việc quan trọng nhất', duration: 120, category: 'study', icon: '📚', isDefault: true },
+            { time: '10:00', activity: 'Uống nước & nghỉ giải lao', notes: 'Nghỉ 10 phút sau 2h học', duration: 10, category: 'other', icon: '💧', isDefault: true },
+            { time: '12:00', activity: 'Ăn trưa', notes: 'Nghỉ trưa & ăn uống đủ chất', duration: 45, category: 'meal', icon: '🍱', isDefault: true },
+            { time: '13:00', activity: 'Nghỉ trưa', notes: '20–30 phút ngủ trưa', duration: 30, category: 'sleep', icon: '😴', isDefault: true },
+            { time: '14:00', activity: 'Học / Làm việc buổi chiều', notes: 'Tiếp tục công việc', duration: 120, category: 'study', icon: '💼', isDefault: true },
+            { time: '17:00', activity: 'Thể dục / Đi bộ buổi chiều', notes: '20–30 phút vận động', duration: 30, category: 'exercise', icon: '🚶', isDefault: false },
+            { time: '18:30', activity: 'Ăn tối', notes: 'Ăn nhẹ, ít dầu mỡ', duration: 30, category: 'meal', icon: '🍜', isDefault: true },
+            { time: '19:30', activity: 'Ôn bài / Đọc sách', notes: 'Học nhẹ hoặc đọc sách 1h', duration: 60, category: 'study', icon: '📖', isDefault: false },
+            { time: '21:00', activity: 'Thời gian cá nhân', notes: 'Xem phim, nhạc, giải trí', duration: 60, category: 'leisure', icon: '🎮', isDefault: false },
+            { time: '22:00', activity: 'Viết nhật ký & lên kế hoạch', notes: 'Review ngày hôm nay', duration: 15, category: 'other', icon: '✍️', isDefault: false },
+            { time: '22:30', activity: 'Đi ngủ', notes: 'Ngủ đủ 7–8 tiếng', duration: 450, category: 'sleep', icon: '🌙', isDefault: true }
+        ];
+
+        const DEFAULT_HABITS = [
+            { title: 'Uống 8 ly nước', icon: '💧' },
+            { title: 'Đọc sách 30 phút', icon: '📚' },
+            { title: 'Thiền 10 phút', icon: '🧘' },
+            { title: 'Tập thể dục', icon: '🏃' },
+            { title: 'Viết nhật ký', icon: '✍️' },
+            { title: 'Ăn healthy', icon: '🥗' }
+        ];
+
+        // ─── Init ─────────────────────────────────────────────────────────────
+        async function init() {
+            try {
+                currentUser = api.getUser();
+                SidebarComponent.inject('routine', currentUser);
+                NotificationComponent.inject('notificationContainer');
+                NotificationComponent.loadNotifications();
+                NotificationComponent.startAutoRefresh();
+                updateDateDisplay();
+
+                // ✅ FIX: Wake server trước (Render cold start)
+                document.getElementById('timeline').innerHTML = `<div class="empty-timeline"><i class="fas fa-spinner fa-spin"></i><p>Đang kết nối server...</p></div>`;
+                await api.wakeServer();
+
+                await loadDailyRoutine();
+            } catch (err) {
+                console.error('Init error:', err);
+                utils.showToast('Không thể tải dữ liệu', 'error');
+            }
+        }
+
+        function updateDateDisplay() {
+            document.getElementById('currentDate').textContent =
+                currentDate.toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric', year: 'numeric' });
+            document.getElementById('dayName').textContent =
+                currentDate.toLocaleDateString('vi-VN', { weekday: 'long' });
+        }
+
+        async function loadDailyRoutine() {
+            dailyRoutine = null;
+            // Show loading
+            document.getElementById('timeline').innerHTML = `<div class="empty-timeline"><i class="fas fa-spinner fa-spin"></i><p>Đang tải...</p></div>`;
+            document.getElementById('habitsGrid').innerHTML = `<p style="color:#9ca3af;text-align:center;padding:20px;grid-column:1/-1;">Đang tải...</p>`;
+
+            try {
+                const dateStr = currentDate.toISOString().split('T')[0];
+                const res = await api.getRoutineByDate(dateStr);
+                if (res.success && res.data) {
+                    dailyRoutine = res.data;
+
+                    // First time: no activities and no habits → seed defaults
+                    const isFirstTime = (!dailyRoutine.routines || dailyRoutine.routines.length === 0)
+                        && (!dailyRoutine.habits || dailyRoutine.habits.length === 0);
+
+                    if (isFirstTime) {
+                        await seedDefaults();
+                        return; // seedDefaults will reload
+                    }
+                }
+            } catch (err) {
+                console.error('Load routine error:', err);
+            } finally {
+                if (dailyRoutine) {
+                    renderTimeline();
+                    renderHabits();
+                    renderMood();
+                    renderProgress();
+                } else {
+                    document.getElementById('timeline').innerHTML = `<div class="empty-timeline"><i class="fas fa-exclamation-circle"></i><p>Không thể tải dữ liệu</p></div>`;
+                    document.getElementById('habitsGrid').innerHTML = '';
+                }
+            }
+        }
+
+        // Seed default activities & habits for brand new users
+        async function seedDefaults() {
+            try {
+                utils.showLoading();
+                // Add all default activities
+                for (const act of DEFAULT_ACTIVITIES) {
+                    await api.addRoutineActivity(dailyRoutine._id, act);
+                }
+                // Add default habits
+                const habitsToSet = DEFAULT_HABITS.map(h => ({
+                    title: h.title, icon: h.icon, streak: 0, completed: false
+                }));
+                await api.updateRoutine(dailyRoutine._id, { habits: habitsToSet });
+                utils.showToast('✅ Đã tạo lịch trình mẫu cho bạn!', 'success');
+            } catch (err) {
+                console.error('Seed defaults error:', err);
+            } finally {
+                utils.hideLoading();
+                // Reload fresh data
+                const dateStr = currentDate.toISOString().split('T')[0];
+                const res = await api.getRoutineByDate(dateStr);
+                if (res.success) dailyRoutine = res.data;
+                renderTimeline();
+                renderHabits();
+                renderMood();
+                renderProgress();
+            }
+        }
+
+        // ─── Progress ─────────────────────────────────────────────────────────
+        function renderProgress() {
+            if (!dailyRoutine || !dailyRoutine.routines) return;
+            const total = dailyRoutine.routines.length;
+            const done = dailyRoutine.routines.filter(r => r.completed).length;
+            if (total === 0) { document.getElementById('progressCard').style.display = 'none'; return; }
+
+            document.getElementById('progressCard').style.display = 'flex';
+            const pct = Math.round((done / total) * 100);
+            document.getElementById('progressBar').style.width = pct + '%';
+            document.getElementById('progressPercent').textContent = pct + '%';
+            document.getElementById('progressText').textContent = `${done} / ${total} hoạt động`;
+        }
+
+        // ─── Timeline ─────────────────────────────────────────────────────────
+        const CAT_INFO = {
+            sleep: { label: 'Ngủ', color: '#8b5cf6' },
+            study: { label: 'Học', color: '#3b82f6' },
+            exercise: { label: 'Thể dục', color: '#10b981' },
+            meal: { label: 'Ăn uống', color: '#f59e0b' },
+            work: { label: 'Làm việc', color: '#6366f1' },
+            leisure: { label: 'Giải trí', color: '#ec4899' },
+            social: { label: 'Xã hội', color: '#06b6d4' },
+            other: { label: 'Khác', color: '#9ca3af' }
+        };
+
+        function renderTimeline() {
+            const container = document.getElementById('timeline');
+            if (!dailyRoutine || !dailyRoutine.routines || dailyRoutine.routines.length === 0) {
+                container.innerHTML = `
+                    <div class="seed-banner">
+                        <i class="fas fa-calendar-plus" style="font-size:2.5rem;color:#d1d5db;margin-bottom:12px;display:block;"></i>
+                        <p>Chưa có hoạt động nào. Thêm mới hoặc tải danh sách mẫu:</p>
+                        <div class="seed-banner-actions">
+                            <button class="btn btn-primary" onclick="seedDefaults()">
+                                <i class="fas fa-magic"></i> Tạo lịch mẫu tự động
+                            </button>
+                            <button class="btn btn-light" onclick="openAddActivityModal()">
+                                <i class="fas fa-plus"></i> Thêm thủ công
+                            </button>
+                        </div>
+                    </div>`;
+                return;
+            }
+
+            const sorted = [...dailyRoutine.routines].sort((a, b) => a.time.localeCompare(b.time));
+            const cat = CAT_INFO;
+
+            container.innerHTML = sorted.map(act => {
+                const catInfo = cat[act.category] || cat.other;
+                const durationText = act.duration ? `${act.duration} phút` : '';
+                return `
+                <div class="timeline-item ${act.completed ? 'completed' : ''}">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-top">
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <span class="timeline-time">${act.time}</span>
+                                <span class="category-badge" style="background:${catInfo.color}20;color:${catInfo.color};">
+                                    ${catInfo.label}${durationText ? ' · ' + durationText : ''}
+                                </span>
+                            </div>
+                            <div class="timeline-meta">
+                                <button class="default-pin ${act.isDefault ? 'active' : 'inactive'}"
+                                    onclick="toggleDefault('${act._id}')"
+                                    title="${act.isDefault ? 'Bỏ ghim mặc định' : 'Ghim - tự hiện mỗi ngày'}">
+                                    📌
+                                </button>
+                            </div>
+                        </div>
+                        <div class="timeline-title">
+                            ${act.icon && !act.icon.startsWith('fa-') ? act.icon + ' ' : ''}${act.activity || act.title || ''}
+                        </div>
+                        ${act.notes ? `<div class="timeline-desc">${act.notes}</div>` : ''}
+                        <div class="timeline-actions">
+                            ${act.completed
+                                ? `<button class="timeline-btn btn-undo" onclick="toggleActivity('${act._id}')">
+                                    <i class="fas fa-undo"></i> Bỏ hoàn thành
+                                   </button>`
+                                : `<button class="timeline-btn btn-complete" onclick="toggleActivity('${act._id}')">
+                                    <i class="fas fa-check"></i> Hoàn thành
+                                   </button>`
+                            }
+                            <button class="timeline-btn btn-delete" onclick="deleteActivity('${act._id}')">
+                                <i class="fas fa-trash"></i> Xóa
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        async function toggleActivity(activityId) {
+            if (!dailyRoutine) return;
+            const act = dailyRoutine.routines.find(r => r._id === activityId);
+            if (!act) return;
+            try {
+                const res = await api.updateRoutineActivity(dailyRoutine._id, activityId, { completed: !act.completed });
+                if (res.success) {
+                    dailyRoutine = res.data;
+                    renderTimeline();
+                    renderProgress();
+                    utils.showToast(!act.completed ? '✅ Hoàn thành!' : 'Đã bỏ đánh dấu', 'success');
+                }
+            } catch (err) { utils.showToast('Không thể cập nhật', 'error'); }
+        }
+
+        async function toggleDefault(activityId) {
+            if (!dailyRoutine) return;
+            const act = dailyRoutine.routines.find(r => r._id === activityId);
+            if (!act) return;
+            try {
+                const res = await api.updateRoutineActivity(dailyRoutine._id, activityId, { isDefault: !act.isDefault });
+                if (res.success) {
+                    dailyRoutine = res.data;
+                    renderTimeline();
+                    utils.showToast(act.isDefault ? 'Đã bỏ ghim' : '📌 Đã ghim - tự hiện mỗi ngày', 'success');
+                }
+            } catch (err) { utils.showToast('Không thể cập nhật', 'error'); }
+        }
+
+        async function deleteActivity(activityId) {
+            if (!confirm('Xóa hoạt động này?')) return;
+            try {
+                const res = await api.deleteRoutineActivity(dailyRoutine._id, activityId);
+                if (res.success) {
+                    dailyRoutine = res.data;
+                    renderTimeline();
+                    renderProgress();
+                    utils.showToast('Đã xóa hoạt động', 'success');
+                }
+            } catch (err) { utils.showToast('Không thể xóa', 'error'); }
+        }
+
+        async function markAllDone() {
+            if (!dailyRoutine) return;
+            const pending = dailyRoutine.routines.filter(r => !r.completed);
+            if (pending.length === 0) { utils.showToast('Tất cả đã hoàn thành!', 'info'); return; }
+            try {
+                utils.showLoading();
+                for (const act of pending) {
+                    const res = await api.updateRoutineActivity(dailyRoutine._id, act._id, { completed: true });
+                    if (res.success) dailyRoutine = res.data;
+                }
+                renderTimeline();
+                renderProgress();
+                utils.showToast('🎉 Hoàn thành tất cả hoạt động!', 'success');
+            } catch (err) {
+                utils.showToast('Có lỗi xảy ra', 'error');
+            } finally { utils.hideLoading(); }
+        }
+
+        async function resetAllActivities() {
+            if (!confirm('Đặt lại tất cả hoạt động về chưa hoàn thành?')) return;
+            try {
+                utils.showLoading();
+                const completed = dailyRoutine.routines.filter(r => r.completed);
+                for (const act of completed) {
+                    const res = await api.updateRoutineActivity(dailyRoutine._id, act._id, { completed: false });
+                    if (res.success) dailyRoutine = res.data;
+                }
+                renderTimeline();
+                renderProgress();
+                utils.showToast('Đã đặt lại', 'success');
+            } catch (err) {
+                utils.showToast('Có lỗi xảy ra', 'error');
+            } finally { utils.hideLoading(); }
+        }
+
+        // ─── Mood ─────────────────────────────────────────────────────────────
+        function renderMood() {
+            document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+            if (!dailyRoutine || !dailyRoutine.mood) return;
+            const hour = new Date().getHours();
+            const timeKey = hour < 14 ? 'morning' : 'evening';
+            const moodVal = dailyRoutine.mood[timeKey] || dailyRoutine.mood.morning || dailyRoutine.mood.evening;
+            if (moodVal) {
+                const btn = document.querySelector(`[data-mood="${moodVal}"]`);
+                if (btn) btn.classList.add('selected');
+            }
+        }
+
+        async function selectMood(mood) {
+            // Update UI immediately
+            document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+            document.querySelector(`[data-mood="${mood}"]`).classList.add('selected');
+
+            if (!dailyRoutine) return;
+            try {
+                const hour = new Date().getHours();
+                const timeOfDay = hour < 14 ? 'morning' : 'evening';
+                // Backend accepts: great, good, neutral, bad, terrible
+                const res = await api.updateMood(dailyRoutine._id, { type: timeOfDay, value: mood });
+                if (res.success) {
+                    dailyRoutine = res.data;
+                    utils.showToast('Đã lưu tâm trạng', 'success');
+                }
+            } catch (err) { utils.showToast('Đã lưu tâm trạng', 'success'); }
+        }
+
+        // ─── Habits ───────────────────────────────────────────────────────────
+        function renderHabits() {
+            const container = document.getElementById('habitsGrid');
+            if (!dailyRoutine || !dailyRoutine.habits || dailyRoutine.habits.length === 0) {
+                container.innerHTML = `<p style="color:#9ca3af;text-align:center;padding:20px;grid-column:1/-1;">Chưa có thói quen. Nhấn "Thêm thói quen" để bắt đầu.</p>`;
+                return;
+            }
+            container.innerHTML = dailyRoutine.habits.map(habit => `
+                <div class="habit-card ${habit.completed ? 'completed' : ''}"
+                     onclick="toggleHabit('${habit._id}')">
+                    <button class="habit-del" onclick="event.stopPropagation();deleteHabit('${habit._id}')" title="Xóa thói quen">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <div class="habit-header">
+                        <div class="habit-icon">${habit.icon || '⭐'}</div>
+                        <input type="checkbox" class="habit-checkbox"
+                            ${habit.completed ? 'checked' : ''}
+                            onclick="event.stopPropagation(); toggleHabit('${habit._id}')">
+                    </div>
+                    <div class="habit-title">${habit.title}</div>
+                    <div class="habit-streak">🔥 ${habit.streak || 0} ngày streak</div>
+                </div>`).join('');
+        }
+
+        async function toggleHabit(habitId) {
+            if (!dailyRoutine) return;
+            try {
+                // Use the dedicated toggle endpoint
+                const res = await api.toggleHabit(dailyRoutine._id, habitId);
+                if (res.success) {
+                    dailyRoutine = res.data;
+                    const habit = dailyRoutine.habits.find(h => h._id === habitId);
+                    renderHabits();
+                    utils.showToast(habit && habit.completed ? '🎉 Thói quen hoàn thành!' : 'Đã bỏ đánh dấu', 'success');
+                }
+            } catch (err) { utils.showToast('Không thể cập nhật', 'error'); }
+        }
+
+        async function deleteHabit(habitId) {
+            if (!confirm('Xóa thói quen này?')) return;
+            const updatedHabits = dailyRoutine.habits.filter(h => h._id !== habitId);
+            try {
+                const res = await api.updateRoutine(dailyRoutine._id, { habits: updatedHabits });
+                if (res.success) {
+                    dailyRoutine = res.data;
+                    renderHabits();
+                    utils.showToast('Đã xóa thói quen', 'success');
+                }
+            } catch (err) { utils.showToast('Không thể xóa', 'error'); }
+        }
+
+        // ─── Activity Modal ───────────────────────────────────────────────────
+        function selectCat(el) {
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedCategory = el.dataset.cat;
+        }
+
+        function openAddActivityModal() {
+            document.getElementById('activityModalTitle').textContent = 'Thêm hoạt động';
+            document.getElementById('activityEditId').value = '';
+            document.getElementById('activityTitle').value = '';
+            document.getElementById('activityTime').value = '08:00';
+            document.getElementById('activityDuration').value = '30';
+            document.getElementById('activityNotes').value = '';
+            document.getElementById('activityIsDefault').checked = false;
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+            document.querySelector('[data-cat="other"]').classList.add('selected');
+            selectedCategory = 'other';
+            document.getElementById('activityModal').classList.add('active');
+        }
+
+        function closeActivityModal() {
+            document.getElementById('activityModal').classList.remove('active');
+        }
+
+        async function saveActivity() {
+            const title = document.getElementById('activityTitle').value.trim();
+            const time = document.getElementById('activityTime').value;
+            if (!title) { utils.showToast('Vui lòng nhập tiêu đề', 'warning'); return; }
+            if (!time) { utils.showToast('Vui lòng chọn thời gian', 'warning'); return; }
+
+            if (!dailyRoutine) {
+                utils.showToast('Không thể kết nối server', 'error'); return;
+            }
+
+            const data = {
+                time,
+                activity: title,
+                notes: document.getElementById('activityNotes').value.trim(),
+                duration: parseInt(document.getElementById('activityDuration').value) || 30,
+                category: selectedCategory,
+                isDefault: document.getElementById('activityIsDefault').checked,
+                completed: false
+            };
+
+            try {
+                utils.showLoading();
+                const res = await api.addRoutineActivity(dailyRoutine._id, data);
+                if (res.success) {
+                    dailyRoutine = res.data;
+                    renderTimeline();
+                    renderProgress();
+                    utils.showToast('Đã thêm hoạt động', 'success');
+                    closeActivityModal();
+                }
+            } catch (err) {
+                utils.showToast('Có lỗi xảy ra', 'error');
+            } finally { utils.hideLoading(); }
+        }
+
+        // ─── Habit Modal ──────────────────────────────────────────────────────
+        function openAddHabitModal() {
+            document.getElementById('habitTitle').value = '';
+            document.getElementById('habitIcon').value = '⭐';
+            document.getElementById('habitModal').classList.add('active');
+        }
+
+        function closeHabitModal() {
+            document.getElementById('habitModal').classList.remove('active');
+        }
+
+        function pickEmoji(emoji) {
+            document.getElementById('habitIcon').value = emoji;
+        }
+
+        async function saveHabit() {
+            const title = document.getElementById('habitTitle').value.trim();
+            if (!title) { utils.showToast('Vui lòng nhập tên thói quen', 'warning'); return; }
+
+            const icon = document.getElementById('habitIcon').value.trim() || '⭐';
+            const newHabit = { title, icon, streak: 0, completed: false };
+
+            const currentHabits = (dailyRoutine && dailyRoutine.habits) ? [...dailyRoutine.habits] : [];
+            currentHabits.push(newHabit);
+
+            try {
+                utils.showLoading();
+                const res = await api.updateRoutine(dailyRoutine._id, { habits: currentHabits });
+                if (res.success) {
+                    dailyRoutine = res.data;
+                    renderHabits();
+                    utils.showToast('Đã thêm thói quen', 'success');
+                    closeHabitModal();
+                }
+            } catch (err) {
+                utils.showToast('Có lỗi xảy ra', 'error');
+            } finally { utils.hideLoading(); }
+        }
+
+        // ─── Date navigation ──────────────────────────────────────────────────
+        function changeDay(delta) {
+            currentDate = new Date(currentDate);
+            currentDate.setDate(currentDate.getDate() + delta);
+            updateDateDisplay();
+            loadDailyRoutine();
+        }
+
+        function toggleMobileSidebar() {
+            document.querySelector('.sidebar')?.classList.toggle('open');
+        }
+
+        // Close modals on backdrop click
+        ['activityModal', 'habitModal'].forEach(id => {
+            document.getElementById(id).addEventListener('click', function(e) {
+                if (e.target === this) this.classList.remove('active');
+            });
+        });
+
+        init();
+    </script>
+</body>
+</html>

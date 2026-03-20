@@ -1,0 +1,109 @@
+/* ============================================
+   TimeSkill Mobile - CSS Fixes
+   Thêm vào cuối css/common.css hoặc tạo file
+   css/mobile.css và import vào tất cả HTML pages
+   ============================================ */
+
+/* ── Tránh zoom khi tap vào input trên iOS ── */
+input, select, textarea {
+  font-size: 16px !important;
+}
+
+/* ── Safe area cho iPhone có notch / Android ── */
+body {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* ── Sidebar trên mobile: ẩn mặc định, hiện khi .open ── */
+@media (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    z-index: 9999;
+  }
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  /* Overlay khi mở sidebar */
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 9998;
+  }
+  .sidebar-overlay.active {
+    display: block;
+  }
+
+  /* Main content không bị sidebar che */
+  .main-content {
+    margin-left: 0 !important;
+  }
+
+  /* Nút hamburger */
+  .hamburger-btn {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: none;
+    border: none;
+    color: #333;
+    font-size: 1.3rem;
+    cursor: pointer;
+  }
+}
+
+/* ── Hamburger ẩn trên desktop ── */
+.hamburger-btn {
+  display: none;
+}
+
+/* ── Touch targets to lớn hơn ── */
+@media (max-width: 768px) {
+  button, a, .btn {
+    min-height: 44px;
+  }
+
+  /* Cards full width */
+  .card {
+    border-radius: 12px;
+  }
+
+  /* Table scroll ngang */
+  table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Modal full screen trên mobile */
+  .modal-content {
+    width: 95vw !important;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+}
+
+/* ── Prevent text selection khi tap ── */
+.sidebar, .sidebar-menu, button {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ── Smooth scroll ── */
+html {
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ── Tắt highlight màu xanh khi tap Android ── */
+* {
+  -webkit-tap-highlight-color: transparent;
+}

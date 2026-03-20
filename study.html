@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Focus — TimeSkill</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/common.css">
+<link rel="stylesheet" href="css/components.css">
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #f8f9fa;
+  --surface:  #ffffff;
+  --border:   rgba(0,0,0,0.08);
+  --text:     #1e293b;
+  --muted:    #94a3b8;
+  --accent:   #667eea;
+  --accent2:  #764ba2;
+  --green:    #10b981;
+  --amber:    #f59e0b;
+  --red:      #ef4444;
+  --radius:   16px;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+.main-content {
+  background: var(--bg) !important;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+/* ── TOP NAV ── */
+.topnav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 28px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  position: sticky; top: 0; z-index: 100;
+  background: #ffffff;
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.topnav-left { display: flex; align-items: center; gap: 12px; }
+.back-btn {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: #f1f5f9; border: 1px solid var(--border);
+  color: #64748b; cursor: pointer; font-size: 0.9rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .2s; text-decoration: none;
+}
+.back-btn:hover { color: #1e293b; background: #e2e8f0; }
+.page-label {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.05rem; font-weight: 700; color: #1e293b;
+}
+.page-sub { font-size: 0.75rem; color: var(--muted); }
+.topnav-right { display: flex; align-items: center; gap: 10px; }
+.session-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem; padding: 4px 12px; border-radius: 20px;
+  background: rgba(111,106,248,0.12); color: var(--accent);
+  border: 1px solid rgba(111,106,248,0.25);
+}
+#saveStatus { font-size: 0.75rem; color: var(--muted); }
+
+/* ── LAYOUT ── */
+.studio {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 300px 1fr 360px;
+  grid-template-rows: 1fr;
+  height: calc(100vh - 65px);
+  overflow: hidden;
+  /* Sidebar is 260px fixed, handled by .main-content margin-left from components.css */
+}
+
+/* ════════════════════════════
+   LEFT — TIMER PANEL
+════════════════════════════ */
+.timer-col {
+  background: #ffffff;
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  align-items: center;
+  padding: 2rem 1.5rem;
+  overflow-y: auto;
+  gap: 0;
+}
+
+/* Mode pills */
+.mode-pills { display: flex; gap: 6px; margin-bottom: 2rem; }
+.mode-pill {
+  padding: 5px 13px; border-radius: 20px; font-size: 0.72rem; font-weight: 600;
+  border: 1px solid var(--border); background: #f1f5f9; color: var(--muted);
+  cursor: pointer; transition: all .2s; font-family: 'Inter', sans-serif;
+}
+.mode-pill.active {
+  background: rgba(111,106,248,0.15); color: var(--accent);
+  border-color: rgba(111,106,248,0.35);
+}
+
+/* Ring */
+.ring-wrap { position: relative; width: 200px; height: 200px; margin-bottom: 1.5rem; }
+.ring-svg { width: 200px; height: 200px; transform: rotate(-90deg); }
+.ring-track { fill: none; stroke: rgba(0,0,0,0.07); stroke-width: 10; }
+.ring-prog {
+  fill: none; stroke-width: 10; stroke-linecap: round;
+  transition: stroke-dashoffset 0.95s linear;
+  stroke-dasharray: 565;
+}
+.ring-center {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.ring-time {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 2.8rem; font-weight: 700; color: #1e293b; line-height: 1;
+  letter-spacing: -3px;
+}
+.ring-phase {
+  font-size: 0.65rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 2px; margin-top: 5px; color: var(--muted);
+}
+
+/* Timer state colors */
+.state-focus .ring-prog   { stroke: var(--accent); filter: drop-shadow(0 0 8px rgba(111,106,248,.5)); }
+.state-focus .ring-phase  { color: var(--accent); }
+.state-break .ring-prog   { stroke: var(--green); filter: drop-shadow(0 0 8px rgba(52,211,153,.5)); }
+.state-break .ring-phase  { color: var(--green); }
+.state-idle  .ring-prog   { stroke: var(--muted); }
+.state-idle  .ring-phase  { color: var(--muted); }
+
+/* Controls */
+.timer-btns { display: flex; align-items: center; gap: 10px; margin-bottom: 1.2rem; }
+.t-btn {
+  width: 46px; height: 46px; border-radius: 50%; border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; font-size: 1rem;
+  transition: all .2s;
+}
+.t-btn-main {
+  width: 60px; height: 60px; font-size: 1.3rem;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; box-shadow: 0 4px 20px rgba(111,106,248,.45);
+}
+.t-btn-main:hover { transform: scale(1.07); box-shadow: 0 6px 28px rgba(111,106,248,.6); }
+.t-btn-sec { background: #f1f5f9; color: var(--muted); border: 1px solid var(--border); }
+.t-btn-sec:hover { background: #e2e8f0; color: #1e293b; }
+.t-btn-sec:disabled { opacity: .3; cursor: default; }
+
+/* Session dots */
+.session-track { display: flex; gap: 7px; margin-bottom: 1.5rem; }
+.s-dot { width: 9px; height: 9px; border-radius: 50%; background: #e2e8f0; transition: all .3s; }
+.s-dot.done { background: var(--accent); }
+.s-dot.now  { background: var(--accent2); box-shadow: 0 0 8px rgba(192,132,252,.6); }
+
+/* Custom duration */
+.duration-row {
+  width: 100%; background: #f8f9fa; border: 1px solid var(--border);
+  border-radius: 12px; padding: 1rem; margin-bottom: 1rem;
+}
+.duration-row label { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); display: block; margin-bottom: 10px; }
+.dur-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dur-field { display: flex; flex-direction: column; gap: 4px; }
+.dur-field span { font-size: 0.7rem; color: var(--muted); }
+.dur-field input {
+  background: #ffffff; border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 10px; font-size: 0.85rem; color: var(--text);
+  outline: none; font-family: 'JetBrains Mono', monospace; width: 100%;
+  transition: border-color .2s;
+}
+.dur-field input:focus { border-color: rgba(111,106,248,.5); }
+
+/* Stats strip */
+.stats-strip {
+  width: 100%; display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px; margin-top: auto; padding-top: 1rem;
+}
+.stat-card {
+  background: #f8f9fa; border: 1px solid var(--border);
+  border-radius: 12px; padding: 0.75rem; text-align: center;
+}
+.stat-val { font-family: 'JetBrains Mono', monospace; font-size: 1.2rem; font-weight: 700; color: var(--text); }
+.stat-lbl { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+
+/* ════════════════════════════
+   CENTER — NOTES
+════════════════════════════ */
+.notes-col {
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+
+.notes-toolbar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 20px; border-bottom: 1px solid var(--border);
+  background: #f8f9fa; flex-shrink: 0; flex-wrap: wrap;
+}
+.notes-title-input {
+  flex: 1; min-width: 180px;
+  background: none; border: none; outline: none;
+  font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700;
+  color: var(--text); caret-color: var(--accent);
+}
+.notes-title-input::placeholder { color: var(--muted); }
+
+.tool-divider { width: 1px; height: 20px; background: var(--border); flex-shrink: 0; }
+
+.fmt-btn {
+  width: 30px; height: 30px; border-radius: 7px; border: none;
+  background: none; color: #64748b; cursor: pointer;
+  font-size: 0.82rem; display: flex; align-items: center; justify-content: center;
+  transition: all .15s; flex-shrink: 0;
+}
+.fmt-btn:hover { background: #e2e8f0; color: #1e293b; }
+.fmt-btn.on { background: rgba(111,106,248,.15); color: var(--accent); }
+
+.tag-area { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 8px 20px; border-bottom: 1px solid var(--border); flex-shrink: 0; min-height: 38px; }
+.note-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: #e8eaf6; border: 1px solid rgba(102,126,234,.25);
+  border-radius: 20px; padding: 3px 10px; font-size: 0.72rem; color: #94a3b8;
+}
+.note-tag button { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.65rem; padding: 0; line-height: 1; }
+.note-tag button:hover { color: var(--red); }
+.tag-input {
+  background: none; border: none; outline: none;
+  font-size: 0.78rem; color: var(--text); width: 90px;
+  font-family: inherit; caret-color: var(--accent);
+}
+
+.editor-area {
+  flex: 1; overflow-y: auto; padding: 1.5rem 2rem; position: relative;
+  background: #ffffff;
+}
+#noteEditor {
+  min-height: 100%; outline: none;
+  font-family: 'Inter', sans-serif; font-size: 0.92rem; line-height: 1.8;
+  color: #1e293b; caret-color: var(--accent);
+}
+#noteEditor:empty::before {
+  content: attr(data-placeholder);
+  color: var(--muted); pointer-events: none; font-style: italic;
+}
+#noteEditor h1,#noteEditor h2,#noteEditor h3 { font-family: 'Syne', sans-serif; color: var(--text); margin: 0.8em 0 0.3em; }
+#noteEditor h1 { font-size: 1.5rem; }
+#noteEditor h2 { font-size: 1.2rem; }
+#noteEditor h3 { font-size: 1rem; color: var(--accent2); }
+#noteEditor strong { color: #fff; }
+#noteEditor em { color: var(--accent2); font-style: italic; }
+#noteEditor ul,#noteEditor ol { padding-left: 1.4em; }
+#noteEditor li { margin-bottom: 3px; }
+#noteEditor blockquote {
+  border-left: 3px solid var(--accent); padding-left: 1em; color: var(--muted);
+  font-style: italic; margin: 0.8em 0;
+}
+#noteEditor code {
+  background: rgba(111,106,248,.12); color: var(--accent2);
+  padding: 2px 6px; border-radius: 5px; font-family: 'JetBrains Mono', monospace; font-size: 0.85em;
+}
+#noteEditor mark { background: rgba(251,191,36,.2); color: var(--amber); border-radius: 3px; padding: 0 3px; }
+
+/* Word count */
+.editor-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 20px; border-top: 1px solid var(--border);
+  font-size: 0.72rem; color: #94a3b8; flex-shrink: 0;
+  background: #f8f9fa;
+}
+.save-btn {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(111,106,248,.15); border: 1px solid rgba(111,106,248,.3);
+  color: var(--accent); padding: 5px 14px; border-radius: 8px;
+  font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: all .2s;
+  font-family: inherit;
+}
+.save-btn:hover { background: rgba(111,106,248,.25); }
+
+/* ════════════════════════════
+   RIGHT — AI PANEL
+════════════════════════════ */
+.ai-col {
+  background: #ffffff;
+  border-left: 1px solid var(--border);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+
+.ai-header {
+  padding: 1rem 1.25rem; border-bottom: 1px solid var(--border);
+  background: linear-gradient(135deg, rgba(102,126,234,.06), rgba(118,75,162,.04));
+  flex-shrink: 0;
+}
+.ai-header-top { display: flex; align-items: center; gap: 10px; }
+.ai-orb {
+  width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, #667eea 0%, #a78bfa 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem;
+  box-shadow: 0 4px 16px rgba(102,126,234,.35);
+  animation: orb-pulse 3s ease-in-out infinite;
+  position: relative; overflow: visible;
+}
+@keyframes orb-pulse {
+  0%,100%{ box-shadow: 0 4px 16px rgba(102,126,234,.35); transform: scale(1); }
+  50%{ box-shadow: 0 6px 24px rgba(167,139,250,.55); transform: scale(1.04); }
+}
+/* msg avatar for AI - small cute version */
+.msg-avatar-ai {
+  width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, #667eea 0%, #a78bfa 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+  box-shadow: 0 2px 8px rgba(102,126,234,.3);
+}
+.ai-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem; }
+.ai-desc { font-size: 0.72rem; color: var(--muted); margin-top: 6px; }
+
+.ai-quick { display: flex; gap: 5px; padding: 10px 1.25rem; flex-wrap: wrap; flex-shrink: 0; border-bottom: 1px solid var(--border); }
+.q-chip {
+  padding: 4px 11px; border-radius: 20px;
+  background: #f1f5f9; border: 1px solid var(--border);
+  color: #64748b; font-size: 0.72rem; cursor: pointer; transition: all .2s;
+  white-space: nowrap;
+}
+.q-chip:hover { background: rgba(111,106,248,.12); color: var(--accent); border-color: rgba(111,106,248,.3); }
+
+.ai-messages {
+  flex: 1; overflow-y: auto; padding: 1rem 1.25rem;
+  display: flex; flex-direction: column; gap: 14px;
+  background: #ffffff;
+}
+
+.msg-wrap { display: flex; gap: 8px; }
+.msg-wrap.user { flex-direction: row-reverse; }
+.msg-avatar {
+  width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.7rem; font-weight: 700; color: #fff;
+}
+.msg-avatar.human { background: #e2e8f0; color: #64748b; }
+.msg-bubble {
+  max-width: 82%; padding: 9px 13px;
+  font-size: 0.84rem; line-height: 1.55; border-radius: 14px;
+}
+.msg-bubble.ai {
+  background: #f1f5f9; color: #1e293b;
+  border-radius: 4px 14px 14px 14px; border: 1px solid var(--border);
+}
+.msg-bubble.user {
+  background: linear-gradient(135deg, rgba(102,126,234,.18), rgba(118,75,162,.12));
+  color: #3730a3; border-radius: 14px 4px 14px 14px;
+  border: 1px solid rgba(102,126,234,.2);
+}
+.msg-time { font-size: 0.62rem; color: var(--muted); margin-top: 4px; }
+
+/* Typing indicator */
+.typing { display: flex; gap: 4px; align-items: center; padding: 10px 14px;
+  background: #f1f5f9; border: 1px solid var(--border);
+  border-radius: 4px 14px 14px 14px; width: fit-content; }
+.typing span {
+  width: 6px; height: 6px; border-radius: 50%; background: #667eea;
+  animation: typing-bounce 1.3s ease-in-out infinite;
+}
+.typing span:nth-child(2) { animation-delay: .18s; }
+.typing span:nth-child(3) { animation-delay: .36s; }
+@keyframes typing-bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-6px)} }
+
+/* Context toggle */
+.ctx-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 1.25rem; border-top: 1px solid var(--border); flex-shrink: 0;
+  font-size: 0.72rem; color: #94a3b8;
+  background: #f8f9fa;
+}
+.ctx-toggle { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.ctx-toggle input { accent-color: var(--accent); }
+
+/* AI Input */
+.ai-input-row {
+  padding: 1rem 1.25rem; border-top: 1px solid var(--border); flex-shrink: 0;
+  display: flex; gap: 8px; align-items: flex-end;
+  background: #f8f9fa;
+}
+.ai-textarea {
+  flex: 1; background: #f8f9fa; border: 1px solid var(--border);
+  border-radius: 12px; padding: 9px 13px; font-size: 0.85rem; color: var(--text);
+  outline: none; font-family: inherit; resize: none; min-height: 42px; max-height: 100px;
+  transition: border-color .2s; line-height: 1.5;
+}
+.ai-textarea:focus { border-color: rgba(111,106,248,.5); }
+.ai-send {
+  width: 42px; height: 42px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; border: none; cursor: pointer; font-size: 0.9rem;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: all .2s;
+  box-shadow: 0 3px 12px rgba(111,106,248,.4);
+}
+.ai-send:hover:not(:disabled) { transform: scale(1.07); }
+.ai-send:disabled { opacity: .4; cursor: default; box-shadow: none; }
+
+/* ── SAVED NOTES LIST ── */
+.notes-list-wrap {
+  position: absolute; right: 0; top: 0; bottom: 0;
+  width: 240px; background: #ffffff;
+  border-left: 1px solid var(--border);
+  transform: translateX(100%); transition: transform .3s;
+  z-index: 50; overflow-y: auto; padding: 1rem;
+}
+.notes-list-wrap.open { transform: translateX(0); }
+.notes-list-title {
+  font-family: 'Syne', sans-serif; font-size: 0.85rem; font-weight: 700;
+  color: var(--text); margin-bottom: 0.75rem;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.close-list { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.9rem; }
+.note-item {
+  padding: 8px 10px; border-radius: 10px; cursor: pointer; margin-bottom: 4px;
+  border: 1px solid transparent; transition: all .2s;
+}
+.note-item:hover { background: #f1f5f9; border-color: var(--border); }
+.note-item.active { background: rgba(102,126,234,.08); border-color: rgba(102,126,234,.25); }
+.ni-title { font-size: 0.82rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ni-date { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+.ni-del { float: right; background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.72rem; opacity: 0; transition: opacity .2s; }
+.note-item:hover .ni-del { opacity: 1; }
+.ni-del:hover { color: var(--red); }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 4px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 1100px) {
+  .studio { grid-template-columns: 260px 1fr; }
+  .ai-col { display: none; }
+}
+@media (max-width: 720px) {
+  .studio { grid-template-columns: 1fr; }
+  .timer-col { display: none; }
+}
+
+/* ── TOAST ── */
+.toaster { position: fixed; bottom: 24px; right: 24px; display: flex; flex-direction: column; gap: 8px; z-index: 9999; }
+.toast {
+  background: #ffffff; border: 1px solid var(--border);
+  box-shadow: 0 4px 16px rgba(0,0,0,.1); border-radius: 12px;
+  padding: 10px 16px; font-size: 0.82rem; color: var(--text);
+  display: flex; align-items: center; gap: 8px;
+  animation: toast-in .25s ease; min-width: 200px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.4);
+}
+.toast.success { border-color: rgba(52,211,153,.3); }
+.toast.error   { border-color: rgba(248,113,113,.3); }
+@keyframes toast-in { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+<div class="main-content">
+    <!-- TOP NAV -->
+    <nav class="topnav">
+      <div class="topnav-left">
+        <a href="dashboard.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+        <div>
+          <div class="page-label">Study Focus</div>
+          <div class="page-sub">Timer · Ghi chú · AI</div>
+        </div>
+      </div>
+      <div class="topnav-right">
+        <span class="session-chip" id="sessionChip">Session 0</span>
+        <span id="saveStatus">–</span>
+      </div>
+    </nav>
+
+    <div class="studio">
+
+      <!-- ══ LEFT: TIMER ══ -->
+      <div class="timer-col">
+        <div class="mode-pills">
+          <button class="mode-pill active" onclick="setMode('pomodoro',this)">Pomodoro</button>
+          <button class="mode-pill" onclick="setMode('short',this)">Short</button>
+          <button class="mode-pill" onclick="setMode('deep',this)">Deep Work</button>
+        </div>
+
+        <div class="ring-wrap" id="ringWrap">
+          <svg class="ring-svg" viewBox="0 0 200 200">
+            <defs>
+              <linearGradient id="gFocus" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#6f6af8"/>
+                <stop offset="100%" stop-color="#c084fc"/>
+              </linearGradient>
+              <linearGradient id="gBreak" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#34d399"/>
+                <stop offset="100%" stop-color="#06b6d4"/>
+              </linearGradient>
+            </defs>
+            <circle class="ring-track" cx="100" cy="100" r="90"/>
+            <circle class="ring-prog" id="ringProg" cx="100" cy="100" r="90"
+              stroke="url(#gFocus)" stroke-dasharray="565" stroke-dashoffset="0"/>
+          </svg>
+          <div class="ring-center">
+            <div class="ring-time" id="ringTime">25:00</div>
+            <div class="ring-phase" id="ringPhase">READY</div>
+          </div>
+        </div>
+
+        <div class="timer-btns">
+          <button class="t-btn t-btn-sec" id="btnReset" onclick="resetTimer()" disabled title="Reset">
+            <i class="fas fa-undo"></i>
+          </button>
+          <button class="t-btn t-btn-main" id="btnPlay" onclick="toggleTimer()">
+            <i class="fas fa-play" id="playIcon"></i>
+          </button>
+          <button class="t-btn t-btn-sec" onclick="skipPhase()" title="Skip fase">
+            <i class="fas fa-forward-step"></i>
+          </button>
+        </div>
+
+        <div class="session-track" id="sessionDots"></div>
+
+        <div class="duration-row">
+          <label>Cài thời gian</label>
+          <div class="dur-inputs">
+            <div class="dur-field">
+              <span>Focus (phút)</span>
+              <input id="durFocus" type="number" value="25" min="1" max="120" onchange="applyDurations()">
+            </div>
+            <div class="dur-field">
+              <span>Nghỉ (phút)</span>
+              <input id="durBreak" type="number" value="5" min="1" max="60" onchange="applyDurations()">
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-strip">
+          <div class="stat-card">
+            <div class="stat-val" id="statSessions">0</div>
+            <div class="stat-lbl">Phiên hoàn thành</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="statMinutes">0m</div>
+            <div class="stat-lbl">Tổng thời gian</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ CENTER: NOTES ══ -->
+      <div class="notes-col" style="position:relative">
+        <!-- Toolbar -->
+        <div class="notes-toolbar">
+          <input class="notes-title-input" id="noteTitle" type="text"
+                 placeholder="Tiêu đề ghi chú..." maxlength="80" oninput="markDirty()">
+          <div class="tool-divider"></div>
+          <button class="fmt-btn" onclick="fmt('bold')" title="Bold"><i class="fas fa-bold"></i></button>
+          <button class="fmt-btn" onclick="fmt('italic')" title="Italic"><i class="fas fa-italic"></i></button>
+          <button class="fmt-btn" onclick="fmtBlock('h2')" title="Heading"><i class="fas fa-heading"></i></button>
+          <button class="fmt-btn" onclick="fmtBlock('blockquote')" title="Quote"><i class="fas fa-quote-left"></i></button>
+          <button class="fmt-btn" onclick="fmt('insertUnorderedList')" title="List"><i class="fas fa-list-ul"></i></button>
+          <button class="fmt-btn" onclick="fmt('insertOrderedList')" title="Numbered"><i class="fas fa-list-ol"></i></button>
+          <button class="fmt-btn" onclick="fmtCode()" title="Code"><i class="fas fa-code"></i></button>
+          <button class="fmt-btn" onclick="fmt('hiliteColor','rgba(251,191,36,0.25)')" title="Highlight"><i class="fas fa-highlighter"></i></button>
+          <div class="tool-divider"></div>
+          <button class="fmt-btn" onclick="toggleNotesList()" title="Tất cả ghi chú"><i class="fas fa-folder-open"></i></button>
+          <button class="fmt-btn" onclick="newNote()" title="Ghi chú mới"><i class="fas fa-plus"></i></button>
+        </div>
+
+        <!-- Tags -->
+        <div class="tag-area" id="tagArea">
+          <input class="tag-input" id="tagInput" placeholder="+ Thêm tag, Enter để xác nhận"
+                 onkeydown="handleTag(event)">
+        </div>
+
+        <!-- Editor -->
+        <div class="editor-area">
+          <div id="noteEditor" contenteditable="true"
+               data-placeholder="Bắt đầu ghi chú... Dùng / để định dạng nhanh."
+               oninput="handleEditorInput()"></div>
+        </div>
+
+        <!-- Footer -->
+        <div class="editor-footer">
+          <span id="wordCount">0 từ · 0 ký tự</span>
+          <button class="save-btn" onclick="saveNote()">
+            <i class="fas fa-save"></i> Lưu ghi chú
+          </button>
+        </div>
+
+        <!-- Notes List Drawer -->
+        <div class="notes-list-wrap" id="notesDrawer">
+          <div class="notes-list-title">
+            📁 Ghi chú đã lưu
+            <button class="close-list" onclick="toggleNotesList()"><i class="fas fa-times"></i></button>
+          </div>
+          <div id="notesList"></div>
+        </div>
+      </div>
+
+      <!-- ══ RIGHT: AI ══ -->
+      <div class="ai-col">
+        <div class="ai-header">
+          <div class="ai-header-top">
+            <div class="ai-orb">🦊</div>
+            <div>
+              <div class="ai-name">Kiki · Trợ lý học tập</div>
+            </div>
+          </div>
+          <p class="ai-desc">Hỏi mình bất cứ điều gì về bài học! 🎓 Bật ngữ cảnh để mình đọc ghi chú của bạn.</p>
+        </div>
+
+        <div class="ai-quick" id="aiQuick"></div>
+
+        <div class="ai-messages" id="aiMessages">
+          <div class="msg-wrap">
+            <div class="msg-avatar-ai">🦊</div>
+            <div>
+              <div class="msg-bubble ai">
+                Xin chào! Mình là <strong>Kiki</strong> 🦊 — trợ lý học tập của bạn.<br><br>
+                Mình có thể giúp bạn <strong>giải thích khái niệm khó</strong>, <strong>tóm tắt bài học</strong>, tạo <strong>câu hỏi ôn tập</strong> hoặc đơn giản là <strong>lên kế hoạch học</strong>.<br><br>
+                💡 Bật <em>"Dùng ghi chú hiện tại"</em> để mình đọc nội dung bạn đang ghi và trả lời chính xác hơn nhé!
+              </div>
+              <div class="msg-time">Bây giờ</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ctx-bar">
+          <label class="ctx-toggle">
+            <input type="checkbox" id="useNoteCtx" checked>
+            Dùng ghi chú hiện tại làm ngữ cảnh
+          </label>
+          <span id="ctxTokens" style="font-size:.65rem"></span>
+        </div>
+
+        <div class="ai-input-row">
+          <textarea class="ai-textarea" id="aiInput" rows="1"
+            placeholder="Hỏi về bài học của bạn..."
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAI()}"
+            oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,100)+'px'"></textarea>
+          <button class="ai-send" id="aiSendBtn" onclick="sendAI()">
+            <i class="fas fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+
+    </div><!-- /studio -->
+</div><!-- /main-content -->
+
+<div class="toaster" id="toaster"></div>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/sidebar-component.js"></script>
+<script src="js/notification-component.js"></script>
+
+<script>
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', async () => {
+  if (typeof api !== 'undefined' && api.isAuthenticated) {
+    if (!api.isAuthenticated()) { window.location.href = 'login.html'; return; }
+    try {
+      const res = await api.getMe();
+      if (typeof SidebarComponent !== 'undefined')
+        SidebarComponent.inject('study', res.data);
+      if (typeof NotificationComponent !== 'undefined')
+        NotificationComponent.inject('notificationMount');
+    } catch(e) {}
+  }
+  initTimer();
+  loadNotesList();
+  renderQuickChips();
+  updateWordCount();
+});
+
+/* ══════════════════════════════════════
+   TIMER
+══════════════════════════════════════ */
+const MODES = {
+  pomodoro: { focus: 25, break: 5 },
+  short:    { focus: 15, break: 3 },
+  deep:     { focus: 50, break: 10 },
+};
+let timerState = {
+  phase: 'idle',       // idle | focus | break
+  remaining: 25 * 60,
+  total: 25 * 60,
+  session: 0,
+  mode: 'pomodoro',
+  focusMin: 25,
+  breakMin: 5,
+  completedSessions: 0,
+  totalFocusSeconds: 0,
+  running: false,
+};
+let timerTick = null;
+const CIRC = 565;
+
+function initTimer() {
+  timerState.remaining = timerState.total = timerState.focusMin * 60;
+  renderTimerUI();
+  renderDots();
+}
+
+function setMode(m, el) {
+  document.querySelectorAll('.mode-pill').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  timerState.mode = m;
+  timerState.focusMin = MODES[m].focus;
+  timerState.breakMin = MODES[m].break;
+  document.getElementById('durFocus').value = timerState.focusMin;
+  document.getElementById('durBreak').value = timerState.breakMin;
+  stopTimer();
+  timerState.phase = 'idle';
+  timerState.remaining = timerState.total = timerState.focusMin * 60;
+  renderTimerUI();
+}
+
+function applyDurations() {
+  timerState.focusMin = parseInt(document.getElementById('durFocus').value) || 25;
+  timerState.breakMin = parseInt(document.getElementById('durBreak').value) || 5;
+  if (!timerState.running) {
+    const isBreak = timerState.phase === 'break';
+    timerState.total = (isBreak ? timerState.breakMin : timerState.focusMin) * 60;
+    timerState.remaining = timerState.total;
+    renderTimerUI();
+  }
+}
+
+function toggleTimer() {
+  if (timerState.running) { pauseTimer(); }
+  else { startTimer(); }
+}
+
+function startTimer() {
+  if (timerState.phase === 'idle') {
+    timerState.phase = 'focus';
+    timerState.total = timerState.remaining = timerState.focusMin * 60;
+    if (timerState.session === 0) timerState.session = 1;
+  }
+  timerState.running = true;
+  timerTick = setInterval(() => {
+    timerState.remaining--;
+    timerState.totalFocusSeconds += timerState.phase === 'focus' ? 1 : 0;
+    renderTimerUI();
+    if (timerState.remaining <= 0) advancePhase();
+  }, 1000);
+  renderTimerUI();
+  document.getElementById('btnReset').disabled = false;
+}
+
+function pauseTimer() {
+  stopTimer();
+  renderTimerUI();
+}
+
+function stopTimer() {
+  if (timerTick) { clearInterval(timerTick); timerTick = null; }
+  timerState.running = false;
+}
+
+function resetTimer() {
+  stopTimer();
+  timerState.phase = 'idle';
+  timerState.remaining = timerState.total = timerState.focusMin * 60;
+  renderTimerUI();
+  document.getElementById('btnReset').disabled = true;
+}
+
+function skipPhase() {
+  timerState.remaining = 0;
+  advancePhase();
+}
+
+function advancePhase() {
+  stopTimer();
+  if (timerState.phase === 'focus') {
+    timerState.completedSessions++;
+    timerState.session++;
+    timerState.phase = 'break';
+    timerState.total = timerState.remaining = timerState.breakMin * 60;
+    toast('☕ Nghỉ ngơi đi! Bạn xứng đáng.', 'success');
+    renderDots();
+    updateStats();
+    startTimer();
+  } else {
+    timerState.phase = 'focus';
+    timerState.total = timerState.remaining = timerState.focusMin * 60;
+    toast('📚 Bắt đầu phiên học mới!', 'success');
+    renderTimerUI();
+    // don't auto-start next focus — let user decide
+    document.getElementById('btnReset').disabled = true;
+  }
+  document.getElementById('sessionChip').textContent = `Session ${timerState.session}`;
+}
+
+function renderTimerUI() {
+  const wrap = document.getElementById('ringWrap');
+  const prog = document.getElementById('ringProg');
+  const timeEl = document.getElementById('ringTime');
+  const phaseEl = document.getElementById('ringPhase');
+  const icon = document.getElementById('playIcon');
+
+  // state class
+  wrap.className = 'ring-wrap state-' + (timerState.phase === 'idle' ? 'idle' : timerState.phase);
+  prog.setAttribute('stroke', timerState.phase === 'break' ? 'url(#gBreak)' : timerState.phase === 'idle' ? 'var(--muted)' : 'url(#gFocus)');
+
+  // progress
+  const pct = timerState.total > 0 ? timerState.remaining / timerState.total : 1;
+  prog.style.strokeDashoffset = String(CIRC * (1 - pct));
+
+  // time
+  const m = Math.floor(timerState.remaining / 60).toString().padStart(2,'0');
+  const s = (timerState.remaining % 60).toString().padStart(2,'0');
+  timeEl.textContent = `${m}:${s}`;
+  document.title = `${m}:${s} — Study Focus`;
+
+  // phase label
+  phaseEl.textContent = timerState.running
+    ? (timerState.phase === 'focus' ? 'FOCUS' : 'BREAK')
+    : (timerState.phase === 'idle' ? 'READY' : 'PAUSED');
+
+  // button icon
+  icon.className = timerState.running ? 'fas fa-pause' : 'fas fa-play';
+}
+
+function renderDots() {
+  const el = document.getElementById('sessionDots');
+  el.innerHTML = Array.from({length: 4}, (_,i) => {
+    const cls = i < timerState.completedSessions % 4 ? 's-dot done' : i === timerState.completedSessions % 4 && timerState.phase === 'focus' ? 's-dot now' : 's-dot';
+    return `<div class="${cls}"></div>`;
+  }).join('');
+}
+
+function updateStats() {
+  document.getElementById('statSessions').textContent = timerState.completedSessions;
+  const mins = Math.floor(timerState.totalFocusSeconds / 60);
+  document.getElementById('statMinutes').textContent = mins + 'm';
+}
+
+/* ══════════════════════════════════════
+   NOTES
+══════════════════════════════════════ */
+let notes = JSON.parse(localStorage.getItem('ts_notes') || '[]');
+let currentNoteId = null;
+let dirty = false;
+let saveTimeout = null;
+
+function genId() { return 'n' + Date.now(); }
+
+function newNote() {
+  if (dirty && !confirm('Ghi chú chưa lưu. Tiếp tục?')) return;
+  currentNoteId = null; dirty = false;
+  document.getElementById('noteTitle').value = '';
+  document.getElementById('noteEditor').innerHTML = '';
+  document.getElementById('tagArea').querySelectorAll('.note-tag').forEach(t => t.remove());
+  updateWordCount();
+  setSaveStatus('Ghi chú mới');
+}
+
+function saveNote() {
+  const title = document.getElementById('noteTitle').value.trim() || 'Ghi chú ' + new Date().toLocaleDateString('vi-VN');
+  const content = document.getElementById('noteEditor').innerHTML;
+  const tags = [...document.getElementById('tagArea').querySelectorAll('.note-tag')].map(t => t.dataset.tag);
+
+  if (!currentNoteId) currentNoteId = genId();
+  const idx = notes.findIndex(n => n.id === currentNoteId);
+  const note = { id: currentNoteId, title, content, tags, updatedAt: new Date().toISOString() };
+  if (idx >= 0) notes[idx] = note; else notes.unshift(note);
+  localStorage.setItem('ts_notes', JSON.stringify(notes));
+  dirty = false;
+  setSaveStatus('Đã lưu ' + new Date().toLocaleTimeString('vi-VN', {hour:'2-digit',minute:'2-digit'}));
+  loadNotesList();
+  toast('Đã lưu ghi chú ✓', 'success');
+  updateCtxTokens();
+}
+
+function loadNote(id) {
+  const note = notes.find(n => n.id === id);
+  if (!note) return;
+  currentNoteId = id; dirty = false;
+  document.getElementById('noteTitle').value = note.title;
+  document.getElementById('noteEditor').innerHTML = note.content;
+  // tags
+  document.getElementById('tagArea').querySelectorAll('.note-tag').forEach(t => t.remove());
+  (note.tags || []).forEach(addTagEl);
+  setSaveStatus('Đã tải');
+  updateWordCount();
+  document.getElementById('notesDrawer').classList.remove('open');
+  updateCtxTokens();
+}
+
+function deleteNote(id, e) {
+  e.stopPropagation();
+  if (!confirm('Xóa ghi chú này?')) return;
+  notes = notes.filter(n => n.id !== id);
+  localStorage.setItem('ts_notes', JSON.stringify(notes));
+  if (currentNoteId === id) newNote();
+  loadNotesList();
+  toast('Đã xóa', 'error');
+}
+
+function loadNotesList() {
+  const el = document.getElementById('notesList');
+  if (!notes.length) { el.innerHTML = '<p style="font-size:.78rem;color:var(--muted);text-align:center;padding:1rem">Chưa có ghi chú nào</p>'; return; }
+  el.innerHTML = notes.map(n => `
+    <div class="note-item ${n.id === currentNoteId ? 'active' : ''}" onclick="loadNote('${n.id}')">
+      <button class="ni-del" onclick="deleteNote('${n.id}',event)"><i class="fas fa-trash"></i></button>
+      <div class="ni-title">${escHtml(n.title)}</div>
+      <div class="ni-date">${new Date(n.updatedAt).toLocaleDateString('vi-VN')}</div>
+    </div>`).join('');
+}
+
+function toggleNotesList() {
+  document.getElementById('notesDrawer').classList.toggle('open');
+  loadNotesList();
+}
+
+/* Tags */
+function handleTag(e) {
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    const val = e.target.value.trim().replace(',','');
+    if (val) { addTagEl(val); e.target.value = ''; markDirty(); }
+  }
+}
+function addTagEl(tag) {
+  const area = document.getElementById('tagArea');
+  const el = document.createElement('span');
+  el.className = 'note-tag'; el.dataset.tag = tag;
+  el.innerHTML = `${escHtml(tag)} <button onclick="removeTag(this)" title="Xóa tag"><i class="fas fa-times"></i></button>`;
+  area.insertBefore(el, document.getElementById('tagInput'));
+}
+function removeTag(btn) { btn.closest('.note-tag').remove(); markDirty(); }
+
+/* Formatting */
+function fmt(cmd, val) { document.execCommand(cmd, false, val || null); document.getElementById('noteEditor').focus(); markDirty(); }
+function fmtBlock(tag) {
+  const sel = window.getSelection();
+  if (!sel.rangeCount) return;
+  const range = sel.getRangeAt(0);
+  const el = document.createElement(tag === 'blockquote' ? 'blockquote' : tag);
+  el.innerHTML = range.extractContents();
+  range.insertNode(el);
+  markDirty();
+}
+function fmtCode() {
+  const sel = window.getSelection();
+  if (!sel.toString()) return;
+  document.execCommand('insertHTML', false, `<code>${escHtml(sel.toString())}</code>`);
+  markDirty();
+}
+
+function handleEditorInput() { markDirty(); updateWordCount(); updateCtxTokens(); }
+
+function markDirty() {
+  dirty = true;
+  setSaveStatus('Chưa lưu...');
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(saveNote, 3000); // auto-save after 3s idle
+}
+
+function updateWordCount() {
+  const text = document.getElementById('noteEditor').innerText || '';
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  document.getElementById('wordCount').textContent = `${words} từ · ${text.length} ký tự`;
+}
+
+function setSaveStatus(s) { document.getElementById('saveStatus').textContent = s; }
+
+/* ══════════════════════════════════════
+   AI Q&A
+══════════════════════════════════════ */
+const QUICK_CHIPS = [
+  '📝 Tóm tắt ghi chú',
+  '❓ Tạo câu hỏi ôn tập',
+  '💡 Giải thích đơn giản hơn',
+  '🗺️ Gợi ý học tiếp theo',
+  '🧠 Mẹo ghi nhớ hiệu quả',
+  '⏰ Lên kế hoạch ôn thi',
+];
+
+function renderQuickChips() {
+  document.getElementById('aiQuick').innerHTML = QUICK_CHIPS.map(c =>
+    `<span class="q-chip" onclick="fillAI('${c}')">${c}</span>`
+  ).join('');
+}
+
+function fillAI(text) {
+  const el = document.getElementById('aiInput');
+  el.value = text; el.focus();
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+
+function getNoteContext() {
+  const use = document.getElementById('useNoteCtx').checked;
+  if (!use) return '';
+  const title = document.getElementById('noteTitle').value.trim();
+  const content = document.getElementById('noteEditor').innerText?.trim() || '';
+  if (!content) return '';
+  return `\n\nGhi chú hiện tại của học sinh:\nTiêu đề: ${title}\n---\n${content.slice(0, 2000)}`;
+}
+
+function updateCtxTokens() {
+  const ctx = getNoteContext();
+  const words = ctx ? ctx.trim().split(/\s+/).length : 0;
+  document.getElementById('ctxTokens').textContent = words ? `~${words} từ ngữ cảnh` : '';
+}
+
+document.getElementById('useNoteCtx').addEventListener('change', updateCtxTokens);
+
+// ══ CONFIG: paste API key vào đây để AI hoạt động ngay ══
+// Lấy key miễn phí tại: https://console.anthropic.com/settings/keys
+const ANTHROPIC_API_KEY = ''; // Key đã được chuyển về backend - không để key ở frontend
+// ═════════════════════════════════════════════════════════
+
+async function sendAI() {
+  const input = document.getElementById('aiInput');
+  const q = input.value.trim();
+  if (!q) return;
+
+  const btn = document.getElementById('aiSendBtn');
+  btn.disabled = true;
+  input.value = ''; input.style.height = '42px';
+
+  const container = document.getElementById('aiMessages');
+  const now = new Date().toLocaleTimeString('vi-VN', {hour:'2-digit',minute:'2-digit'});
+
+  // Tin nhắn user
+  container.insertAdjacentHTML('beforeend', `
+    <div class="msg-wrap user">
+      <div class="msg-avatar human"><i class="fas fa-user" style="font-size:.7rem"></i></div>
+      <div>
+        <div class="msg-bubble user">${escHtml(q)}</div>
+        <div class="msg-time" style="text-align:right">${now}</div>
+      </div>
+    </div>`);
+
+  // Typing indicator
+  const tid = 'typing_' + Date.now();
+  container.insertAdjacentHTML('beforeend', `
+    <div id="${tid}" class="msg-wrap">
+      <div class="msg-avatar-ai">🦊</div>
+      <div class="typing"><span></span><span></span><span></span></div>
+    </div>`);
+  container.scrollTop = container.scrollHeight;
+
+  // Build context
+  const noteCtx = getNoteContext();
+  const phaseLabel = timerState.phase === 'focus' ? 'đang trong phiên tập trung'
+                   : timerState.phase === 'break' ? 'đang nghỉ giải lao' : 'chưa bắt đầu';
+  const systemPrompt = `Bạn là Kiki 🦊 — trợ lý học tập AI thân thiện, thông minh, nhiệt tình.
+Xưng "mình", gọi người dùng là "bạn". Trả lời tiếng Việt tự nhiên, tối đa 250 từ.
+Dùng **bold** cho điểm quan trọng, danh sách khi liệt kê, emoji phù hợp.
+Trạng thái: ${phaseLabel}, session ${timerState.session}.${noteCtx}`;
+
+  let answer = '';
+
+  // Bước 1: thử backend (nếu đã setup)
+  try {
+    const token = localStorage.getItem('token') || '';
+    const r = await fetch('/api/ai/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(token ? {'Authorization':'Bearer '+token} : {}) },
+      body: JSON.stringify({ question: q, systemPrompt })
+    });
+    if (r.ok) { const d = await r.json(); answer = d.data?.answer || d.answer || ''; }
+  } catch(e) { /* backend chưa setup, bỏ qua */ }
+
+  // Bước 2: gọi thẳng Anthropic nếu có API key
+  if (!answer) {
+    if (!ANTHROPIC_API_KEY || ANTHROPIC_API_KEY === 'YOUR_API_KEY_HERE') {
+      answer = null; // sẽ hiện hướng dẫn bên dưới
+    } else {
+      try {
+        const r = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': ANTHROPIC_API_KEY,
+            'anthropic-version': '2023-06-01',
+            'anthropic-dangerous-direct-browser-access': 'true'
+          },
+          body: JSON.stringify({
+            model: 'claude-haiku-4-5-20251001',
+            max_tokens: 1000,
+            system: systemPrompt,
+            messages: [{ role: 'user', content: q }]
+          })
+        });
+        if (r.ok) {
+          const d = await r.json();
+          answer = d.content?.[0]?.text || 'Mình không hiểu câu hỏi, bạn thử hỏi lại nhé!';
+        } else {
+          const err = await r.json().catch(() => ({}));
+          answer = '❌ ' + (err.error?.message || 'API key lỗi. Kiểm tra lại tại console.anthropic.com nhé!');
+        }
+      } catch(e) {
+        answer = '🌐 Lỗi kết nối. Kiểm tra internet rồi thử lại nhé bạn!';
+      }
+    }
+  }
+
+  document.getElementById(tid)?.remove();
+
+  if (answer === null) {
+    // Chưa cấu hình API key
+    container.insertAdjacentHTML('beforeend', `
+      <div class="msg-wrap">
+        <div class="msg-avatar-ai">🦊</div>
+        <div>
+          <div class="msg-bubble ai">
+            Mình cần API key để trả lời bạn! 🔑<br><br>
+            <strong>Cách đơn giản nhất:</strong><br>
+            1. Vào <a href="https://console.anthropic.com/settings/keys" target="_blank" style="color:#667eea;font-weight:600">console.anthropic.com</a> → tạo API key miễn phí<br>
+            2. Mở file <code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:.82em">study.html</code><br>
+            3. Tìm dòng <code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:.82em">const ANTHROPIC_API_KEY = 'YOUR_API_KEY_HERE'</code><br>
+            4. Thay <code style="background:#fef3c7;padding:2px 6px;border-radius:4px;font-size:.82em">YOUR_API_KEY_HERE</code> bằng key của bạn rồi lưu lại là xong! ✨
+          </div>
+          <div class="msg-time">${new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}</div>
+        </div>
+      </div>`);
+  } else {
+    container.insertAdjacentHTML('beforeend', `
+      <div class="msg-wrap">
+        <div class="msg-avatar-ai">🦊</div>
+        <div>
+          <div class="msg-bubble ai">${renderMd(answer)}</div>
+          <div class="msg-time">${new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}</div>
+        </div>
+      </div>`);
+  }
+
+  btn.disabled = false;
+  container.scrollTop = container.scrollHeight;
+}
+
+/* Minimal markdown → HTML */
+function renderMd(text) {
+  return escHtml(text)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/`(.+?)`/g, '<code style="background:rgba(111,106,248,.15);color:#c084fc;padding:1px 5px;border-radius:4px;font-family:monospace;font-size:.85em">$1</code>')
+    .replace(/^- (.+)$/gm, '• $1')
+    .replace(/\n/g, '<br>');
+}
+
+/* ══════════════════════════════════════
+   UTILS
+══════════════════════════════════════ */
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function toast(msg, type='success') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<i class="fas fa-${type==='success'?'check-circle':'exclamation-circle'}" style="color:${type==='success'?'var(--green)':'var(--red)'}"></i> ${msg}`;
+  document.getElementById('toaster').appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); saveNote(); }
+  if ((e.ctrlKey || e.metaKey) && e.key === ' ') { e.preventDefault(); toggleTimer(); }
+});
+</script>
+</body>
+</html>

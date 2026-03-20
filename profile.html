@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hồ Sơ - TimeSkill</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        .page-container { padding: 28px; max-width: 960px; }
+
+        /* ── Hero ── */
+        .profile-hero {
+            background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 60%, #553c9a 100%);
+            border-radius: 22px;
+            padding: 36px 40px;
+            margin-bottom: 24px;
+            color: #fff;
+            box-shadow: 0 12px 40px rgba(90,103,216,.28);
+            position: relative;
+            overflow: hidden;
+        }
+        .profile-hero::before {
+            content: '';
+            position: absolute;
+            top: -60px; right: -60px;
+            width: 320px; height: 320px;
+            background: rgba(255,255,255,.06);
+            border-radius: 50%;
+        }
+        .profile-hero::after {
+            content: '';
+            position: absolute;
+            bottom: -80px; left: 180px;
+            width: 200px; height: 200px;
+            background: rgba(255,255,255,.04);
+            border-radius: 50%;
+        }
+        .profile-hero-inner {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            flex-wrap: wrap;
+        }
+        .avatar-wrap { position: relative; flex-shrink: 0; }
+        .avatar-circle {
+            width: 96px; height: 96px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.2);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.6rem; font-weight: 800;
+            border: 3px solid rgba(255,255,255,.4);
+            box-shadow: 0 8px 24px rgba(0,0,0,.2);
+        }
+        .avatar-edit {
+            position: absolute; bottom: 2px; right: 2px;
+            width: 26px; height: 26px;
+            background: white; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; color: #5a67d8; font-size: .75rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,.2);
+            transition: transform 0.2s;
+        }
+        .avatar-edit:hover { transform: scale(1.1); }
+
+        .profile-info h2 { margin: 0 0 4px; font-size: 1.75rem; font-weight: 800; line-height: 1.2; }
+        .profile-info .email { margin: 0 0 14px; opacity: .75; font-size: .9rem; }
+        .profile-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+        .pbadge {
+            padding: 5px 14px;
+            background: rgba(255,255,255,.18);
+            backdrop-filter: blur(8px);
+            border-radius: 20px;
+            font-size: .78rem;
+            font-weight: 700;
+            border: 1px solid rgba(255,255,255,.2);
+        }
+
+        /* ── Grid ── */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* ── Cards ── */
+        .profile-card {
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 2px 16px rgba(0,0,0,.06);
+            padding: 24px;
+            border: 1px solid rgba(0,0,0,.04);
+        }
+
+        .card-heading {
+            font-size: .95rem;
+            font-weight: 700;
+            color: #1a1f36;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .card-heading i {
+            width: 32px; height: 32px;
+            background: #eef2ff;
+            color: #5a67d8;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: .9rem;
+        }
+
+        /* ── Fields ── */
+        .field-group { margin-bottom: 14px; }
+        .field-label {
+            font-size: .72rem;
+            font-weight: 700;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            margin-bottom: 5px;
+        }
+        .field-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: .88rem;
+            outline: none;
+            transition: all .2s;
+            font-family: inherit;
+            background: #fafafa;
+            color: #1a1f36;
+        }
+        .field-input:focus { border-color: #5a67d8; background: #fff; box-shadow: 0 0 0 3px rgba(90,103,216,.1); }
+        .field-input:disabled { background: #f9fafb; color: #9ca3af; cursor: not-allowed; border-color: #f0f0f0; }
+
+        /* ── Stats ── */
+        .mini-stats {
+            display: grid;
+            grid-template-columns: repeat(2,1fr);
+            gap: 10px;
+        }
+        .mini-stat {
+            background: #f8f9ff;
+            border-radius: 12px;
+            padding: 14px 12px;
+            text-align: center;
+            border: 1px solid #eef2ff;
+            transition: transform 0.2s;
+        }
+        .mini-stat:hover { transform: translateY(-2px); }
+        .mini-stat-val { font-size: 1.5rem; font-weight: 800; color: #5a67d8; line-height: 1.1; }
+        .mini-stat-lbl { font-size: .72rem; color: #9ca3af; margin-top: 3px; font-weight: 600; }
+
+        /* ── Buttons ── */
+        .btn-edit {
+            padding: 10px 20px;
+            background: linear-gradient(135deg,#5a67d8,#6b46c1);
+            color: #fff; border: none;
+            border-radius: 10px; cursor: pointer;
+            font-weight: 700; font-size: .85rem;
+            display: inline-flex; align-items: center; gap: 7px;
+            transition: all .2s;
+            font-family: inherit;
+        }
+        .btn-edit:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(90,103,216,.35); }
+
+        .btn-cancel {
+            padding: 10px 20px;
+            background: #f3f4f6; color: #6b7280;
+            border: none; border-radius: 10px;
+            cursor: pointer; font-weight: 700; font-size: .85rem;
+            display: inline-flex; align-items: center; gap: 7px;
+            font-family: inherit;
+        }
+
+        .btn-save {
+            padding: 10px 20px;
+            background: linear-gradient(135deg,#10b981,#059669);
+            color: #fff; border: none;
+            border-radius: 10px; cursor: pointer;
+            font-weight: 700; font-size: .85rem;
+            display: inline-flex; align-items: center; gap: 7px;
+            transition: all .2s;
+            font-family: inherit;
+        }
+        .btn-save:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(16,185,129,.3); }
+
+        .action-row { display: flex; gap: 10px; margin-top: 18px; }
+
+        /* ── Password ── */
+        .pw-toggle {
+            font-size: .82rem; color: #5a67d8;
+            cursor: pointer; font-weight: 600;
+            margin-bottom: 14px;
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 7px 12px;
+            background: #eef2ff;
+            border-radius: 8px;
+            transition: background .2s;
+        }
+        .pw-toggle:hover { background: #e0e7ff; }
+
+        @media(max-width:768px){
+            .page-container { padding: 14px; }
+            .profile-grid { grid-template-columns: 1fr; }
+            .profile-hero { padding: 24px 20px; }
+            .profile-hero-inner { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div id="sidebarContainer"></div>
+    <div class="main-content">
+        <header class="top-header">
+            <div class="header-left">
+                <button class="mobile-menu-toggle" onclick="toggleMobileSidebar()"><i class="fas fa-bars"></i></button>
+                <h1>Hồ Sơ</h1>
+            </div>
+            <div class="header-right"><div id="notificationContainer"></div></div>
+        </header>
+
+        <div class="page-container">
+            <!-- Hero -->
+            <div class="profile-hero">
+                <div class="profile-hero-inner">
+                    <div class="avatar-wrap">
+                        <div class="avatar-circle" id="avatarCircle">?</div>
+                        <div class="avatar-edit"><i class="fas fa-camera"></i></div>
+                    </div>
+                    <div class="profile-info">
+                        <h2 id="heroName">Đang tải...</h2>
+                        <p class="email" id="heroEmail">—</p>
+                        <div class="profile-badges">
+                            <span class="pbadge" id="heroBadgeLevel">Level —</span>
+                            <span class="pbadge" id="heroBadgeTier">—</span>
+                            <span class="pbadge" id="heroBadgeStreak">🔥 — ngày</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid -->
+            <div class="profile-grid">
+                <!-- Thông tin cá nhân -->
+                <div class="profile-card">
+                    <div class="card-heading">
+                        <i class="fas fa-user"></i>
+                        Thông tin cá nhân
+                    </div>
+
+                    <div class="field-group">
+                        <div class="field-label">Họ và tên</div>
+                        <input id="fieldFullName" class="field-input" placeholder="Nhập họ và tên" disabled>
+                    </div>
+                    <div class="field-group">
+                        <div class="field-label">Tên đăng nhập</div>
+                        <input id="fieldUsername" class="field-input" placeholder="username" disabled>
+                    </div>
+                    <div class="field-group">
+                        <div class="field-label">Email</div>
+                        <input id="fieldEmail" class="field-input" type="email" disabled>
+                    </div>
+                    <div class="field-group">
+                        <div class="field-label">Giới thiệu bản thân</div>
+                        <textarea id="fieldBio" class="field-input" rows="3" placeholder="Mô tả ngắn về bạn..." disabled style="resize:vertical"></textarea>
+                    </div>
+
+                    <div class="action-row" id="profileActions">
+                        <button class="btn-edit" onclick="enableEdit()"><i class="fas fa-pen"></i> Chỉnh sửa</button>
+                    </div>
+                </div>
+
+                <!-- Right column -->
+                <div style="display:flex;flex-direction:column;gap:20px">
+                    <!-- Stats -->
+                    <div class="profile-card">
+                        <div class="card-heading">
+                            <i class="fas fa-chart-bar"></i>
+                            Thống kê
+                        </div>
+                        <div class="mini-stats">
+                            <div class="mini-stat">
+                                <div class="mini-stat-val" id="statLevel">—</div>
+                                <div class="mini-stat-lbl">Level</div>
+                            </div>
+                            <div class="mini-stat">
+                                <div class="mini-stat-val" id="statXP" style="color:#f59e0b">—</div>
+                                <div class="mini-stat-lbl">Tổng XP</div>
+                            </div>
+                            <div class="mini-stat">
+                                <div class="mini-stat-val" id="statGems" style="color:#f59e0b">—</div>
+                                <div class="mini-stat-lbl">Gems 💎</div>
+                            </div>
+                            <div class="mini-stat">
+                                <div class="mini-stat-val" id="statStreak" style="color:#ef4444">—</div>
+                                <div class="mini-stat-lbl">🔥 Streak</div>
+                            </div>
+                            <div class="mini-stat">
+                                <div class="mini-stat-val" id="statAchs" style="color:#8b5cf6">—</div>
+                                <div class="mini-stat-lbl">Thành tích</div>
+                            </div>
+                            <div class="mini-stat">
+                                <div class="mini-stat-val" id="statFriends" style="color:#10b981">—</div>
+                                <div class="mini-stat-lbl">Bạn bè</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Đổi mật khẩu -->
+                    <div class="profile-card">
+                        <div class="card-heading">
+                            <i class="fas fa-lock"></i>
+                            Bảo mật
+                        </div>
+                        <div class="pw-toggle" onclick="togglePassword()">
+                            <i class="fas fa-chevron-right" id="pwChevron"></i> Đổi mật khẩu
+                        </div>
+                        <div id="passwordSection" style="display:none">
+                            <div class="field-group">
+                                <div class="field-label">Mật khẩu hiện tại</div>
+                                <input id="pwCurrent" class="field-input" type="password" placeholder="••••••••">
+                            </div>
+                            <div class="field-group">
+                                <div class="field-label">Mật khẩu mới</div>
+                                <input id="pwNew" class="field-input" type="password" placeholder="••••••••">
+                            </div>
+                            <div class="field-group">
+                                <div class="field-label">Xác nhận mật khẩu mới</div>
+                                <input id="pwConfirm" class="field-input" type="password" placeholder="••••••••">
+                            </div>
+                            <button class="btn-save" onclick="changePassword()"><i class="fas fa-save"></i> Lưu mật khẩu</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/sidebar-component.js"></script>
+    <script src="js/notification-component.js"></script>
+    <script>
+        if (!api.isAuthenticated()) { window.location.href = 'login.html'; }
+
+        let profileData = null;
+
+        async function init() {
+            const user = api.getUser();
+            SidebarComponent.inject('profile', user);
+            NotificationComponent.inject('notificationContainer');
+            NotificationComponent.loadNotifications();
+            NotificationComponent.startAutoRefresh();
+            await Promise.all([loadProfile(), loadStats()]);
+        }
+
+        async function loadProfile() {
+            try {
+                const res = await api.getMe();
+                if (!res.success) return;
+                profileData = res.data;
+                renderProfile(profileData);
+            } catch(e) { console.error('loadProfile:', e); }
+        }
+
+        function renderProfile(u) {
+            const name = u.fullName || u.username || '?';
+            document.getElementById('avatarCircle').textContent = name.charAt(0).toUpperCase();
+            document.getElementById('heroName').textContent     = name;
+            document.getElementById('heroEmail').textContent    = u.email || '';
+            document.getElementById('fieldFullName').value      = u.fullName || '';
+            document.getElementById('fieldUsername').value      = u.username || '';
+            document.getElementById('fieldEmail').value         = u.email    || '';
+            document.getElementById('fieldBio').value           = u.bio      || '';
+        }
+
+        async function loadStats() {
+            try {
+                const [gamRes, achRes, friendRes] = await Promise.all([
+                    api.getGamificationStats(),
+                    api.getAchievements({ limit: 100 }),
+                    api.getFriends()
+                ]);
+                const g = gamRes.success ? gamRes.data : {};
+                const achCount = achRes.success ? (achRes.data||[]).filter(a => a.unlockedAt || a.progress >= (a.requirement||1)).length : 0;
+                const friendCount = friendRes.success ? (friendRes.data||[]).length : 0;
+                const tier = getTier(g.level||1);
+                document.getElementById('heroBadgeLevel').textContent = 'Level ' + (g.level||1);
+                document.getElementById('heroBadgeTier').textContent  = tier;
+                document.getElementById('heroBadgeStreak').textContent = '🔥 ' + (g.streak?.current||0) + ' ngày';
+                document.getElementById('statLevel').textContent   = g.level  || 1;
+                document.getElementById('statXP').textContent      = utils.formatNumber(g.xp||0);
+                document.getElementById('statGems').textContent    = utils.formatNumber(g.gems||0);
+                document.getElementById('statStreak').textContent  = g.streak?.current || 0;
+                document.getElementById('statAchs').textContent    = achCount;
+                document.getElementById('statFriends').textContent = friendCount;
+            } catch(e) { console.error('loadStats:', e); }
+        }
+
+        function getTier(level) {
+            if (level >= 26) return '👑 Legend';
+            if (level >= 21) return '🔥 Master';
+            if (level >= 16) return '⚡ Expert';
+            if (level >= 11) return '🌟 Achiever';
+            if (level >= 6)  return '📚 Learner';
+            return '🌱 Newbie';
+        }
+
+        function enableEdit() {
+            ['fieldFullName','fieldBio'].forEach(id => document.getElementById(id).disabled = false);
+            document.getElementById('fieldFullName').focus();
+            document.getElementById('profileActions').innerHTML = `
+                <button class="btn-save" onclick="saveProfile()"><i class="fas fa-save"></i> Lưu</button>
+                <button class="btn-cancel" onclick="cancelEdit()"><i class="fas fa-times"></i> Hủy</button>`;
+        }
+
+        function cancelEdit() {
+            if (profileData) renderProfile(profileData);
+            ['fieldFullName','fieldBio'].forEach(id => document.getElementById(id).disabled = true);
+            document.getElementById('profileActions').innerHTML =
+                '<button class="btn-edit" onclick="enableEdit()"><i class="fas fa-pen"></i> Chỉnh sửa</button>';
+        }
+
+        async function saveProfile() {
+            const fullName = document.getElementById('fieldFullName').value.trim();
+            const bio      = document.getElementById('fieldBio').value.trim();
+            if (!fullName) { utils.showToast('Vui lòng nhập họ tên', 'error'); return; }
+            const btn = document.querySelector('#profileActions .btn-save');
+            btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang lưu...';
+            try {
+                const res = await api.updateProfile({ fullName, bio });
+                if (res.success) {
+                    utils.showToast('✅ Đã cập nhật hồ sơ!', 'success');
+                    profileData = { ...profileData, fullName, bio };
+                    localStorage.setItem('user', JSON.stringify({ ...api.getUser(), fullName }));
+                    cancelEdit();
+                    document.getElementById('heroName').textContent = fullName;
+                    document.getElementById('avatarCircle').textContent = fullName.charAt(0).toUpperCase();
+                } else { utils.showToast(res.message || 'Lỗi cập nhật', 'error'); }
+            } catch(e) { utils.showToast(e.message || 'Lỗi kết nối', 'error'); }
+            finally { btn.disabled = false; btn.innerHTML = '<i class="fas fa-save"></i> Lưu'; }
+        }
+
+        function togglePassword() {
+            const sec  = document.getElementById('passwordSection');
+            const chev = document.getElementById('pwChevron');
+            const open = sec.style.display === 'none';
+            sec.style.display  = open ? 'block' : 'none';
+            chev.className = open ? 'fas fa-chevron-down' : 'fas fa-chevron-right';
+        }
+
+        async function changePassword() {
+            const current = document.getElementById('pwCurrent').value;
+            const newPw   = document.getElementById('pwNew').value;
+            const confirm = document.getElementById('pwConfirm').value;
+            if (!current || !newPw || !confirm) { utils.showToast('Vui lòng điền đủ thông tin', 'error'); return; }
+            if (newPw !== confirm) { utils.showToast('Mật khẩu mới không khớp', 'error'); return; }
+            if (newPw.length < 8)  { utils.showToast('Mật khẩu phải ít nhất 8 ký tự', 'error'); return; }
+            try {
+                const res = await api.changePassword({ currentPassword: current, newPassword: newPw });
+                if (res.success) {
+                    utils.showToast('✅ Đổi mật khẩu thành công!', 'success');
+                    ['pwCurrent','pwNew','pwConfirm'].forEach(id => document.getElementById(id).value = '');
+                    togglePassword();
+                } else { utils.showToast(res.message || 'Sai mật khẩu hiện tại', 'error'); }
+            } catch(e) { utils.showToast(e.message || 'Lỗi kết nối', 'error'); }
+        }
+
+        function toggleMobileSidebar() { document.querySelector('.sidebar')?.classList.toggle('open'); }
+
+        init();
+    </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TimeSkill</title>
+  <script>
+    // Kiểm tra đã đăng nhập chưa
+    const token = localStorage.getItem('token');
+    if (token) {
+      window.location.replace('dashboard.html');
+    } else {
+      window.location.replace('login.html');
+    }
+  </script>
+</head>
+<body>
+  <p style="font-family:sans-serif;text-align:center;margin-top:40vh;color:#667eea">
+    Đang tải TimeSkill...
+  </p>
+</body>
+</html>

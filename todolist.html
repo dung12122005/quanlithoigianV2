@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List - TimeSkill</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        /* Todo List Specific Styles */
+        .page-container {
+            padding: 25px;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 35px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .page-title-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .page-icon {
+            width: 70px;
+            height: 70px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .page-title h1 {
+            margin: 0;
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+
+        .page-title p {
+            margin: 5px 0 0 0;
+            opacity: 0.95;
+            font-size: 1.05rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card-mini {
+            background: white;
+            padding: 20px;
+            border-radius: 14px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card-mini:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+
+        .stat-icon-mini {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-card-mini:nth-child(1) .stat-icon-mini {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.15), rgba(118, 75, 162, 0.15));
+            color: #667eea;
+        }
+
+        .stat-card-mini:nth-child(2) .stat-icon-mini {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(5, 150, 105, 0.15));
+            color: #10b981;
+        }
+
+        .stat-card-mini:nth-child(3) .stat-icon-mini {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(217, 119, 6, 0.15));
+            color: #f59e0b;
+        }
+
+        .stat-card-mini:nth-child(4) .stat-icon-mini {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(220, 38, 38, 0.15));
+            color: #ef4444;
+        }
+
+        .stat-info {
+            flex: 1;
+        }
+
+        .stat-value-mini {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1f2937;
+            line-height: 1;
+        }
+
+        .stat-label-mini {
+            font-size: 0.85rem;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+
+        .filter-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .filter-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-title i {
+            color: #667eea;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .filter-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-item label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .filter-item select,
+        .filter-item input {
+            padding: 11px 14px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .filter-item select:focus,
+        .filter-item input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        /* Todos Section */
+        .todos-section {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: #667eea;
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 8px;
+            background: #f3f4f6;
+            padding: 4px;
+            border-radius: 10px;
+        }
+
+        .view-btn {
+            padding: 8px 16px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .view-btn.active {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .view-btn:hover:not(.active) {
+            color: #667eea;
+        }
+
+        /* Todo List */
+        .todo-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .todo-item {
+            padding: 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: white;
+        }
+
+        .todo-item:hover {
+            border-color: #667eea;
+            background: linear-gradient(90deg, rgba(102, 126, 234, 0.02) 0%, transparent 100%);
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .todo-item.completed {
+            opacity: 0.7;
+            background: #f9fafb;
+        }
+
+        .todo-item.completed .todo-title {
+            text-decoration: line-through;
+        }
+
+        .todo-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 12px;
+        }
+
+        .todo-checkbox {
+            width: 24px;
+            height: 24px;
+            min-width: 24px;
+            margin-top: 2px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .todo-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .todo-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 8px;
+        }
+
+        .todo-title {
+            font-weight: 600;
+            font-size: 1.05rem;
+            color: #1f2937;
+            word-wrap: break-word;
+        }
+
+        .todo-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .todo-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: #f3f4f6;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+
+        .todo-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .todo-btn.delete:hover {
+            background: #ef4444;
+        }
+
+        .todo-description {
+            font-size: 0.9rem;
+            color: #6b7280;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .todo-meta {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            font-size: 0.85rem;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #6b7280;
+        }
+
+        .meta-item i {
+            font-size: 0.9rem;
+        }
+
+        .priority-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .priority-high {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .priority-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .priority-low {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .category-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+
+        /* Todo Grid View */
+        .todo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .todo-card {
+            background: white;
+            padding: 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 14px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .todo-card:hover {
+            border-color: #667eea;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #9ca3af;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.4;
+        }
+
+        .empty-state h3 {
+            font-size: 1.3rem;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            font-size: 0.95rem;
+            margin-bottom: 25px;
+        }
+
+        /* Add Todo Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0;
+            color: #1f2937;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #9ca3af;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            background: #f3f4f6;
+            color: #1f2937;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #374151;
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .stats-bar {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-container {
+                padding: 15px;
+            }
+
+            .page-header {
+                padding: 25px;
+            }
+
+            .page-title h1 {
+                font-size: 1.6rem;
+            }
+
+            .stats-bar {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .todo-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div id="sidebarContainer"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Header -->
+        <header class="top-header">
+            <div class="header-left">
+                <button class="mobile-menu-toggle" onclick="toggleMobileSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1>Todo List</h1>
+            </div>
+            <div class="header-right">
+                <div id="notificationContainer"></div>
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <div class="page-container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <div class="header-content">
+                    <div class="page-title-section">
+                        <div class="page-icon">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <div class="page-title">
+                            <h1>Quản Lý Công Việc</h1>
+                            <p>Theo dõi và hoàn thành các nhiệm vụ của bạn</p>
+                        </div>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-success" onclick="openAddModal()">
+                            <i class="fas fa-plus"></i>
+                            Thêm công việc
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Bar -->
+            <div class="stats-bar">
+                <div class="stat-card-mini">
+                    <div class="stat-icon-mini">
+                        <i class="fas fa-list"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-value-mini" id="totalTodos">0</div>
+                        <div class="stat-label-mini">Tổng số</div>
+                    </div>
+                </div>
+
+                <div class="stat-card-mini">
+                    <div class="stat-icon-mini">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-value-mini" id="completedTodos">0</div>
+                        <div class="stat-label-mini">Hoàn thành</div>
+                    </div>
+                </div>
+
+                <div class="stat-card-mini">
+                    <div class="stat-icon-mini">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-value-mini" id="pendingTodos">0</div>
+                        <div class="stat-label-mini">Đang chờ</div>
+                    </div>
+                </div>
+
+                <div class="stat-card-mini">
+                    <div class="stat-icon-mini">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-value-mini" id="overdueTodos">0</div>
+                        <div class="stat-label-mini">Quá hạn</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="filter-section">
+                <div class="filter-header">
+                    <h2 class="filter-title">
+                        <i class="fas fa-filter"></i>
+                        Bộ lọc
+                    </h2>
+                    <button class="btn btn-sm btn-outline" onclick="clearFilters()">
+                        <i class="fas fa-redo"></i>
+                        Xóa bộ lọc
+                    </button>
+                </div>
+                <div class="filter-grid">
+                    <div class="filter-item">
+                        <label>Trạng thái</label>
+                        <select id="filterStatus" onchange="applyFilters()">
+                            <option value="">Tất cả</option>
+                            <option value="pending">Đang chờ</option>
+                            <option value="completed">Hoàn thành</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label>Độ ưu tiên</label>
+                        <select id="filterPriority" onchange="applyFilters()">
+                            <option value="">Tất cả</option>
+                            <option value="high">Cao</option>
+                            <option value="medium">Trung bình</option>
+                            <option value="low">Thấp</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label>Danh mục</label>
+                        <select id="filterCategory" onchange="applyFilters()">
+                            <option value="">Tất cả</option>
+                            <option value="work">Công việc</option>
+                            <option value="personal">Cá nhân</option>
+                            <option value="study">Học tập</option>
+                            <option value="other">Khác</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label>Tìm kiếm</label>
+                        <input type="text" id="searchInput" placeholder="Tìm kiếm công việc..." oninput="applyFilters()">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Todos Section -->
+            <div class="todos-section">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-list-check"></i>
+                        Danh sách công việc
+                    </h2>
+                    <div class="view-toggle">
+                        <button class="view-btn active" onclick="switchView('list')" data-view="list">
+                            <i class="fas fa-list"></i> List
+                        </button>
+                        <button class="view-btn" onclick="switchView('grid')" data-view="grid">
+                            <i class="fas fa-th"></i> Grid
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Todo List -->
+                <div class="todo-list" id="todoList">
+                    <!-- Todos will be rendered here -->
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <h3>Chưa có công việc nào</h3>
+                        <p>Bắt đầu bằng cách thêm công việc đầu tiên của bạn</p>
+                        <button class="btn btn-primary" onclick="openAddModal()">
+                            <i class="fas fa-plus"></i>
+                            Thêm công việc
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Todo Modal -->
+    <div class="modal" id="todoModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Thêm công việc mới</h2>
+                <button class="modal-close" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="todoForm" onsubmit="handleSubmit(event)">
+                    <div class="form-group">
+                        <label class="form-label">Tiêu đề *</label>
+                        <input type="text" class="form-control" id="todoTitle" placeholder="Nhập tiêu đề công việc..." required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Mô tả</label>
+                        <textarea class="form-control" id="todoDescription" placeholder="Mô tả chi tiết về công việc..."></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Độ ưu tiên</label>
+                            <select class="form-control" id="todoPriority">
+                                <option value="low">Thấp</option>
+                                <option value="medium" selected>Trung bình</option>
+                                <option value="high">Cao</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Danh mục</label>
+                            <select class="form-control" id="todoCategory">
+                                <option value="work">Công việc</option>
+                                <option value="personal">Cá nhân</option>
+                                <option value="study">Học tập</option>
+                                <option value="other">Khác</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Ngày bắt đầu</label>
+                            <input type="date" class="form-control" id="todoStartDate">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Ngày hết hạn</label>
+                            <input type="date" class="form-control" id="todoDueDate">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">Hủy</button>
+                <button class="btn btn-primary" onclick="submitTodo()" id="submitBtn">
+                    <i class="fas fa-save"></i>
+                    Lưu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/utils.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/sidebar-component.js"></script>
+    <script src="js/notification-component.js"></script>
+    <script>
+        // Check authentication
+        if (!api.isAuthenticated()) {
+            window.location.href = 'login.html';
+        }
+
+        // Global variables
+        let currentUser = null;
+        let todos = [];
+        let filteredTodos = [];
+        let currentView = 'list';
+        let editingTodoId = null;
+
+        // Initialize
+        async function init() {
+            try {
+                currentUser = api.getUser();
+                
+                // Inject components
+                SidebarComponent.inject('todo', currentUser);
+                NotificationComponent.inject('notificationContainer');
+                NotificationComponent.loadNotifications();
+                NotificationComponent.startAutoRefresh();
+
+                // ✅ FIX: Wake Render server trước khi load (cold start 30-60s)
+                const container = document.getElementById('todoList');
+                container.innerHTML = `<div class="empty-state"><i class="fas fa-spinner fa-spin" style="font-size:2rem;color:#667eea"></i><p style="color:#9ca3af;margin-top:12px">Đang kết nối server...</p></div>`;
+                await api.wakeServer();
+
+                // Load todos
+                await loadTodos();
+
+                // Set default dates for new todo
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('todoStartDate').value = today;
+
+            } catch (error) {
+                console.error('Error initializing:', error);
+                utils.showToast('Không thể tải dữ liệu', 'error');
+            }
+        }
+
+        // Load todos from API
+        async function loadTodos() {
+            try {
+                utils.showLoading();
+                const response = await api.getTodos();
+                
+                if (response.success) {
+                    todos = response.data || [];
+                    filteredTodos = [...todos];
+                    updateStats();
+                    renderTodos();
+                }
+            } catch (error) {
+                console.error('Error loading todos:', error);
+                utils.showToast('Không thể tải danh sách công việc', 'error');
+            } finally {
+                utils.hideLoading();
+            }
+        }
+
+        // Update stats
+        function updateStats() {
+            const total = todos.length;
+            const completed = todos.filter(t => t.completed).length;
+            const pending = total - completed;
+            const overdue = todos.filter(t => !t.completed && t.dueDate && new Date(t.dueDate) < new Date()).length;
+
+            document.getElementById('totalTodos').textContent = total;
+            document.getElementById('completedTodos').textContent = completed;
+            document.getElementById('pendingTodos').textContent = pending;
+            document.getElementById('overdueTodos').textContent = overdue;
+        }
+
+        // Render todos
+        function renderTodos() {
+            const container = document.getElementById('todoList');
+            
+            if (filteredTodos.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <h3>${todos.length === 0 ? 'Chưa có công việc nào' : 'Không tìm thấy kết quả'}</h3>
+                        <p>${todos.length === 0 ? 'Bắt đầu bằng cách thêm công việc đầu tiên của bạn' : 'Thử thay đổi bộ lọc để xem kết quả khác'}</p>
+                        ${todos.length === 0 ? `
+                            <button class="btn btn-primary" onclick="openAddModal()">
+                                <i class="fas fa-plus"></i>
+                                Thêm công việc
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+                return;
+            }
+
+            if (currentView === 'grid') {
+                container.className = 'todo-grid';
+            } else {
+                container.className = 'todo-list';
+            }
+
+            container.innerHTML = filteredTodos.map(todo => `
+                <div class="todo-item ${todo.completed ? 'completed' : ''}" onclick="viewTodoDetails('${todo._id}')">
+                    <div class="todo-header">
+                        <input type="checkbox" 
+                            class="todo-checkbox" 
+                            ${todo.completed ? 'checked' : ''} 
+                            onclick="event.stopPropagation(); toggleTodo('${todo._id}')"
+                        >
+                        <div class="todo-content">
+                            <div class="todo-title-row">
+                                <h3 class="todo-title">${todo.title}</h3>
+                                <div class="todo-actions">
+                                    <button class="todo-btn" onclick="event.stopPropagation(); editTodo('${todo._id}')" title="Sửa">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="todo-btn delete" onclick="event.stopPropagation(); deleteTodo('${todo._id}')" title="Xóa">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            ${todo.description ? `<p class="todo-description">${todo.description}</p>` : ''}
+                            <div class="todo-meta">
+                                ${todo.priority ? `<span class="priority-badge priority-${todo.priority}">${getPriorityText(todo.priority)}</span>` : ''}
+                                ${todo.category ? `<span class="category-badge">${getCategoryText(todo.category)}</span>` : ''}
+                                ${todo.dueDate ? `
+                                    <span class="meta-item ${isOverdue(todo.dueDate) ? 'text-danger' : ''}">
+                                        <i class="fas fa-calendar"></i>
+                                        ${utils.formatDate(todo.dueDate)}
+                                    </span>
+                                ` : ''}
+                                <span class="meta-item">
+                                    <i class="fas fa-clock"></i>
+                                    ${utils.getRelativeTime(todo.createdAt)}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Toggle todo completion
+        async function toggleTodo(id) {
+            try {
+                await api.toggleTodo(id);
+                await loadTodos();
+                utils.showToast('Đã cập nhật trạng thái', 'success');
+            } catch (error) {
+                console.error('Error toggling todo:', error);
+                utils.showToast('Không thể cập nhật', 'error');
+            }
+        }
+
+        // Delete todo
+        async function deleteTodo(id) {
+            if (!confirm('Bạn có chắc muốn xóa công việc này?')) return;
+            
+            try {
+                await api.deleteTodo(id);
+                await loadTodos();
+                utils.showToast('Đã xóa thành công', 'success');
+            } catch (error) {
+                console.error('Error deleting todo:', error);
+                utils.showToast('Không thể xóa', 'error');
+            }
+        }
+
+        // Edit todo
+        function editTodo(id) {
+            const todo = todos.find(t => t._id === id);
+            if (!todo) return;
+
+            editingTodoId = id;
+            document.getElementById('modalTitle').textContent = 'Chỉnh sửa công việc';
+            document.getElementById('todoTitle').value = todo.title;
+            document.getElementById('todoDescription').value = todo.description || '';
+            document.getElementById('todoPriority').value = todo.priority || 'medium';
+            document.getElementById('todoCategory').value = todo.category || 'work';
+            document.getElementById('todoStartDate').value = todo.startDate ? todo.startDate.split('T')[0] : '';
+            document.getElementById('todoDueDate').value = todo.dueDate ? todo.dueDate.split('T')[0] : '';
+
+            document.getElementById('todoModal').classList.add('active');
+        }
+
+        // Open add modal
+        function openAddModal() {
+            editingTodoId = null;
+            document.getElementById('modalTitle').textContent = 'Thêm công việc mới';
+            document.getElementById('todoForm').reset();
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('todoStartDate').value = today;
+            document.getElementById('todoModal').classList.add('active');
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('todoModal').classList.remove('active');
+            editingTodoId = null;
+        }
+
+        // Submit todo
+        async function submitTodo() {
+            const title = document.getElementById('todoTitle').value.trim();
+            if (!title) {
+                utils.showToast('Vui lòng nhập tiêu đề', 'warning');
+                return;
+            }
+
+            const todoData = {
+                title,
+                description: document.getElementById('todoDescription').value.trim(),
+                priority: document.getElementById('todoPriority').value,
+                category: document.getElementById('todoCategory').value,
+                startDate: document.getElementById('todoStartDate').value || undefined,
+                dueDate: document.getElementById('todoDueDate').value || undefined
+            };
+
+            try {
+                utils.showLoading();
+                if (editingTodoId) {
+                    await api.updateTodo(editingTodoId, todoData);
+                    utils.showToast('Đã cập nhật thành công', 'success');
+                } else {
+                    await api.createTodo(todoData);
+                    utils.showToast('Đã thêm công việc mới', 'success');
+                }
+                closeModal();
+                await loadTodos();
+            } catch (error) {
+                console.error('Error saving todo:', error);
+                utils.showToast('Không thể lưu công việc', 'error');
+            } finally {
+                utils.hideLoading();
+            }
+        }
+
+        // Apply filters
+        function applyFilters() {
+            const status = document.getElementById('filterStatus').value;
+            const priority = document.getElementById('filterPriority').value;
+            const category = document.getElementById('filterCategory').value;
+            const search = document.getElementById('searchInput').value.toLowerCase();
+
+            filteredTodos = todos.filter(todo => {
+                if (status === 'completed' && !todo.completed) return false;
+                if (status === 'pending' && todo.completed) return false;
+                if (priority && todo.priority !== priority) return false;
+                if (category && todo.category !== category) return false;
+                if (search && !todo.title.toLowerCase().includes(search) && 
+                    !(todo.description || '').toLowerCase().includes(search)) return false;
+                return true;
+            });
+
+            renderTodos();
+        }
+
+        // Clear filters
+        function clearFilters() {
+            document.getElementById('filterStatus').value = '';
+            document.getElementById('filterPriority').value = '';
+            document.getElementById('filterCategory').value = '';
+            document.getElementById('searchInput').value = '';
+            applyFilters();
+        }
+
+        // Switch view
+        function switchView(view) {
+            currentView = view;
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.view === view);
+            });
+            renderTodos();
+        }
+
+        // View todo details (can be extended)
+        function viewTodoDetails(id) {
+            // For now, just edit
+            // editTodo(id);
+        }
+
+        // Helper functions
+        function getPriorityText(priority) {
+            const map = { high: 'Cao', medium: 'Trung bình', low: 'Thấp' };
+            return map[priority] || priority;
+        }
+
+        function getCategoryText(category) {
+            const map = {
+                work: 'Công việc',
+                personal: 'Cá nhân',
+                study: 'Học tập',
+                other: 'Khác'
+            };
+            return map[category] || category;
+        }
+
+        function isOverdue(deadline) {
+            return new Date(deadline) < new Date();
+        }
+
+        function toggleMobileSidebar() {
+            document.querySelector('.sidebar')?.classList.toggle('open');
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('todoModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Initialize app
+        init();
+    </script>
+</body>
+</html>

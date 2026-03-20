@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Planner - TimeSkill</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        .page-container {
+            padding: 25px;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 35px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .page-title-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .page-icon {
+            width: 70px;
+            height: 70px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .page-title h1 {
+            margin: 0;
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+
+        .page-title p {
+            margin: 5px 0 0 0;
+            opacity: 0.95;
+            font-size: 1.05rem;
+        }
+
+        /* Week Navigator */
+        .week-navigator {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .week-info {
+            flex: 1;
+            text-align: center;
+        }
+
+        .week-range {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 5px;
+        }
+
+        .week-number {
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+
+        .week-nav-btn {
+            background: #f3f4f6;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #667eea;
+            font-size: 1.1rem;
+        }
+
+        .week-nav-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        /* Weekly Grid */
+        .weekly-grid {
+            display: grid;
+            grid-template-columns: 100px repeat(7, 1fr);
+            gap: 2px;
+            background: #e5e7eb;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+
+        .time-label, .day-header, .time-slot {
+            background: white;
+            padding: 15px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .time-label {
+            font-weight: 600;
+            color: #6b7280;
+            font-size: 0.85rem;
+            position: sticky;
+            left: 0;
+            z-index: 10;
+        }
+
+        .day-header {
+            font-weight: 700;
+            color: #1f2937;
+            flex-direction: column;
+            gap: 5px;
+            position: sticky;
+            top: 0;
+            z-index: 11;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+        }
+
+        .day-header.today {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .day-name {
+            font-size: 0.9rem;
+        }
+
+        .day-date {
+            font-size: 1.3rem;
+        }
+
+        .time-slot {
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            padding: 8px;
+            align-items: flex-start;
+            justify-content: flex-start;
+        }
+
+        .time-slot:hover {
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .time-slot.has-task {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.05));
+        }
+
+        .task-item {
+            width: 100%;
+            padding: 8px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .task-item:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        /* Goals Section */
+        .goals-section {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: #667eea;
+        }
+
+        .goals-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .goal-item {
+            padding: 18px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s;
+        }
+
+        .goal-item:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.02);
+        }
+
+        .goal-checkbox {
+            width: 24px;
+            height: 24px;
+            accent-color: #667eea;
+            cursor: pointer;
+        }
+
+        .goal-content {
+            flex: 1;
+        }
+
+        .goal-title {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 5px;
+        }
+
+        .goal-desc {
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        /* Notes Section */
+        .notes-section {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+
+        .notes-textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            resize: vertical;
+            transition: all 0.3s;
+        }
+
+        .notes-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #9ca3af;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            background: #f3f4f6;
+            color: #1f2937;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .weekly-grid {
+                overflow-x: auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-container {
+                padding: 15px;
+            }
+
+            .page-header {
+                padding: 25px;
+            }
+
+            .page-title h1 {
+                font-size: 1.6rem;
+            }
+
+            .weekly-grid {
+                grid-template-columns: 80px repeat(7, minmax(120px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div id="sidebarContainer"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Header -->
+        <header class="top-header">
+            <div class="header-left">
+                <button class="mobile-menu-toggle" onclick="toggleMobileSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1>Weekly Planner</h1>
+            </div>
+            <div class="header-right">
+                <div id="notificationContainer"></div>
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <div class="page-container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <div class="header-content">
+                    <div class="page-title-section">
+                        <div class="page-icon">
+                            <i class="fas fa-calendar-week"></i>
+                        </div>
+                        <div class="page-title">
+                            <h1>Kế Hoạch Tuần</h1>
+                            <p>Lên kế hoạch và quản lý thời gian hiệu quả</p>
+                        </div>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-success" onclick="savePlan()">
+                            <i class="fas fa-save"></i>
+                            Lưu kế hoạch
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Week Navigator -->
+            <div class="week-navigator">
+                <button class="week-nav-btn" onclick="previousWeek()">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <div class="week-info">
+                    <div class="week-range" id="weekRange">Loading...</div>
+                    <div class="week-number" id="weekNumber">Tuần 1 của năm 2026</div>
+                </div>
+                <button class="week-nav-btn" onclick="nextWeek()">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+
+            <!-- Weekly Grid -->
+            <div class="weekly-grid" id="weeklyGrid">
+                <!-- Will be generated by JavaScript -->
+            </div>
+
+            <!-- Goals Section -->
+            <div class="goals-section">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-bullseye"></i>
+                        Mục tiêu tuần này
+                    </h2>
+                    <button class="btn btn-sm btn-primary" onclick="addGoal()">
+                        <i class="fas fa-plus"></i>
+                        Thêm mục tiêu
+                    </button>
+                </div>
+                <div class="goals-list" id="goalsList">
+                    <!-- Goals will be rendered here -->
+                </div>
+            </div>
+
+            <!-- Notes Section -->
+            <div class="notes-section">
+                <h2 class="section-title">
+                    <i class="fas fa-sticky-note"></i>
+                    Ghi chú
+                </h2>
+                <textarea class="notes-textarea" id="weekNotes" placeholder="Ghi chú của bạn cho tuần này..."></textarea>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Task Modal -->
+    <div class="modal" id="taskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Thêm công việc</h2>
+                <button class="modal-close" onclick="closeTaskModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Tên công việc</label>
+                    <input type="text" class="form-control" id="taskTitle" placeholder="Nhập tên công việc...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Thời gian</label>
+                    <input type="time" class="form-control" id="taskTime">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mô tả</label>
+                    <textarea class="form-control" id="taskDesc" placeholder="Mô tả công việc..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeTaskModal()">Hủy</button>
+                <button class="btn btn-primary" onclick="saveTask()">Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/utils.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/sidebar-component.js"></script>
+    <script src="js/notification-component.js"></script>
+    <script>
+        // Check authentication
+        if (!api.isAuthenticated()) {
+            window.location.href = 'login.html';
+        }
+
+        // Global variables
+        let currentUser = null;
+        let currentWeekStart = null;
+        let weeklyPlan = null;
+        let selectedSlot = null;
+
+        // Time slots (6 AM - 10 PM)
+        const timeSlots = [
+            '06:00', '07:00', '08:00', '09:00', '10:00', '11:00',
+            '12:00', '13:00', '14:00', '15:00', '16:00', '17:00',
+            '18:00', '19:00', '20:00', '21:00', '22:00'
+        ];
+
+        // Initialize
+        async function init() {
+            try {
+                currentUser = api.getUser();
+                
+                // Inject components
+                SidebarComponent.inject('planner', currentUser);
+                NotificationComponent.inject('notificationContainer');
+                NotificationComponent.loadNotifications();
+                NotificationComponent.startAutoRefresh();
+
+                // Set current week
+                currentWeekStart = getWeekStart(new Date());
+                updateWeekInfo();
+                renderWeeklyGrid();
+
+                // ✅ FIX: Wake server trước
+                await api.wakeServer();
+
+                // Load plan
+                await loadWeeklyPlan();
+
+            } catch (error) {
+                console.error('Error initializing:', error);
+                utils.showToast('Không thể tải dữ liệu', 'error');
+            }
+        }
+
+        function getWeekStart(date) {
+            const d = new Date(date);
+            const day = d.getDay();
+            const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+            return new Date(d.setDate(diff));
+        }
+
+        function updateWeekInfo() {
+            const weekEnd = new Date(currentWeekStart);
+            weekEnd.setDate(weekEnd.getDate() + 6);
+
+            const start = currentWeekStart.toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric' });
+            const end = weekEnd.toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric', year: 'numeric' });
+            
+            document.getElementById('weekRange').textContent = `${start} - ${end}`;
+            
+            const weekNum = getWeekNumber(currentWeekStart);
+            document.getElementById('weekNumber').textContent = `Tuần ${weekNum} của năm ${currentWeekStart.getFullYear()}`;
+        }
+
+        function getWeekNumber(date) {
+            const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+            const dayNum = d.getUTCDay() || 7;
+            d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+            const yearStart = new Date(Date.UTC(d.getUTCFullYear(),0,1));
+            return Math.ceil((((d - yearStart) / 86400000) + 1)/7);
+        }
+
+        function renderWeeklyGrid() {
+            const grid = document.getElementById('weeklyGrid');
+            let html = '<div class="time-label"></div>';
+
+            // Day headers
+            const days = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(currentWeekStart);
+                date.setDate(date.getDate() + i);
+                const isToday = date.toDateString() === new Date().toDateString();
+                
+                html += `
+                    <div class="day-header ${isToday ? 'today' : ''}">
+                        <div class="day-name">${days[i]}</div>
+                        <div class="day-date">${date.getDate()}</div>
+                    </div>
+                `;
+            }
+
+            // Time slots
+            timeSlots.forEach(time => {
+                html += `<div class="time-label">${time}</div>`;
+                for (let day = 0; day < 7; day++) {
+                    // Tìm task ở ô này
+                    const slotTasks = weeklyPlan && weeklyPlan.tasks
+                        ? weeklyPlan.tasks.filter(t => t.dayIndex === day && t.scheduledTime === time)
+                        : [];
+                    const taskHtml = slotTasks.map(t => `
+                        <div class="task-item" style="${t.completed ? 'opacity:0.6;text-decoration:line-through' : ''}" title="${t.name}">
+                            ${t.name}
+                        </div>
+                    `).join('');
+                    const hasTask = slotTasks.length > 0 ? 'has-task' : '';
+                    html += `<div class="time-slot ${hasTask}" onclick="openTaskModal(${day}, '${time}')">${taskHtml}</div>`;
+                }
+            });
+
+            grid.innerHTML = html;
+        }
+
+        async function loadWeeklyPlan() {
+            try {
+                const response = await api.getCurrentPlan();
+                if (response.success && response.data) {
+                    weeklyPlan = response.data;
+                    renderGoals();
+                    renderWeeklyGrid();
+                    if (weeklyPlan.notes) {
+                        document.getElementById('weekNotes').value = weeklyPlan.notes;
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading plan:', error);
+            }
+        }
+
+        function renderGoals() {
+            const container = document.getElementById('goalsList');
+            if (!weeklyPlan || !weeklyPlan.tasks || weeklyPlan.tasks.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #9ca3af; padding: 20px;">Chưa có công việc nào</p>';
+                return;
+            }
+
+            container.innerHTML = weeklyPlan.tasks.map(task => `
+                <div class="goal-item" style="display:flex;align-items:flex-start;gap:10px;padding:10px;border-radius:8px;background:#f9fafb;margin-bottom:8px">
+                    <input type="checkbox" class="goal-checkbox" ${task.completed ? 'checked' : ''} onchange="toggleGoal('${task._id}')">
+                    <div class="goal-content" style="flex:1">
+                        <div class="goal-title" style="${task.completed ? 'text-decoration:line-through;color:#9ca3af' : ''}">${task.name}</div>
+                        ${task.description ? `<div class="goal-desc" style="font-size:0.85rem;color:#6b7280;margin-top:2px">${task.description}</div>` : ''}
+                        ${(task.dayIndex !== undefined && task.scheduledTime) ? `<div style="font-size:0.8rem;color:#667eea;margin-top:3px">⏰ ${['T2','T3','T4','T5','T6','T7','CN'][task.dayIndex] || ''} ${task.scheduledTime}</div>` : ''}
+                    </div>
+                    <button onclick="deleteTask('${task._id}')" style="background:none;border:none;color:#ef4444;cursor:pointer;font-size:1rem;line-height:1" title="Xóa">✕</button>
+                </div>
+            `).join('');
+
+            renderTasksOnGrid();
+        }
+
+        function previousWeek() {
+            currentWeekStart.setDate(currentWeekStart.getDate() - 7);
+            weeklyPlan = null;
+            updateWeekInfo();
+            renderWeeklyGrid();
+            loadWeeklyPlan();
+        }
+
+        function nextWeek() {
+            currentWeekStart.setDate(currentWeekStart.getDate() + 7);
+            weeklyPlan = null;
+            updateWeekInfo();
+            renderWeeklyGrid();
+            loadWeeklyPlan();
+        }
+
+        function openTaskModal(day, time) {
+            selectedSlot = { day, time };
+            document.getElementById('taskTime').value = time;
+            document.getElementById('taskModal').classList.add('active');
+        }
+
+        function closeTaskModal() {
+            document.getElementById('taskModal').classList.remove('active');
+            document.getElementById('taskTitle').value = '';
+            document.getElementById('taskDesc').value = '';
+            selectedSlot = null;
+        }
+
+        async function saveTask() {
+            const title = document.getElementById('taskTitle').value.trim();
+            if (!title) {
+                utils.showToast('Vui lòng nhập tên công việc', 'warning');
+                return;
+            }
+
+            try {
+                utils.showLoading();
+
+                // Nếu chưa có plan tuần này thì tạo mới
+                if (!weeklyPlan) {
+                    const weekEnd = new Date(currentWeekStart);
+                    weekEnd.setDate(weekEnd.getDate() + 6);
+
+                    // ✅ FIX: Dùng ngày local (không có timezone offset) để tránh lệch ngày
+                    const toLocalDateStr = (d) => {
+                        const yyyy = d.getFullYear();
+                        const mm   = String(d.getMonth() + 1).padStart(2, '0');
+                        const dd   = String(d.getDate()).padStart(2, '0');
+                        return `${yyyy}-${mm}-${dd}T00:00:00.000Z`;
+                    };
+
+                    const createRes = await api.createPlan({
+                        weekStartDate: toLocalDateStr(currentWeekStart),
+                        weekEndDate:   toLocalDateStr(weekEnd),
+                        weekNumber: getWeekNumber(currentWeekStart),
+                        year: currentWeekStart.getFullYear(),
+                        tasks: []
+                    });
+                    if (!createRes.success) {
+                        utils.showToast('Không thể tạo kế hoạch tuần', 'error');
+                        return;
+                    }
+                    weeklyPlan = createRes.data;
+                }
+
+                // Thêm task vào plan
+                const newTask = {
+                    name: title,
+                    description: document.getElementById('taskDesc').value.trim(),
+                    priority: 'normal',
+                    completed: false,
+                    dayIndex: selectedSlot ? selectedSlot.day : undefined,
+                    scheduledTime: selectedSlot ? selectedSlot.time : document.getElementById('taskTime').value
+                };
+
+                const updateRes = await api.updatePlan(weeklyPlan._id, {
+                    tasks: [...(weeklyPlan.tasks || []), newTask]
+                });
+
+                if (updateRes.success) {
+                    weeklyPlan = updateRes.data;
+                    utils.showToast('Đã thêm công việc', 'success');
+                    closeTaskModal();
+                    renderGoals();
+                } else {
+                    utils.showToast('Không thể thêm công việc', 'error');
+                }
+            } catch (error) {
+                console.error('Error saving task:', error);
+                utils.showToast('Có lỗi xảy ra, thử lại sau', 'error');
+            } finally {
+                utils.hideLoading();
+            }
+        }
+
+        async function savePlan() {
+            try {
+                const notes = document.getElementById('weekNotes').value;
+                utils.showLoading();
+
+                if (!weeklyPlan) {
+                    utils.showToast('Chưa có kế hoạch tuần này', 'warning');
+                    return;
+                }
+
+                const res = await api.updatePlan(weeklyPlan._id, { notes });
+                if (res.success) {
+                    weeklyPlan = res.data;
+                    utils.showToast('Đã lưu kế hoạch', 'success');
+                } else {
+                    utils.showToast('Không thể lưu kế hoạch', 'error');
+                }
+            } catch (error) {
+                console.error('Error saving plan:', error);
+                utils.showToast('Có lỗi xảy ra', 'error');
+            } finally {
+                utils.hideLoading();
+            }
+        }
+
+        async function addGoal() {
+            const title = prompt('Nhập mục tiêu:');
+            if (!title || !title.trim()) return;
+
+            try {
+                utils.showLoading();
+
+                if (!weeklyPlan) {
+                    const weekEnd = new Date(currentWeekStart);
+                    weekEnd.setDate(weekEnd.getDate() + 6);
+                    const toLocalDateStr = (d) => {
+                        const yyyy = d.getFullYear();
+                        const mm   = String(d.getMonth() + 1).padStart(2, '0');
+                        const dd   = String(d.getDate()).padStart(2, '0');
+                        return `${yyyy}-${mm}-${dd}T00:00:00.000Z`;
+                    };
+                    const createRes = await api.createPlan({
+                        weekStartDate: toLocalDateStr(currentWeekStart),
+                        weekEndDate:   toLocalDateStr(weekEnd),
+                        weekNumber: getWeekNumber(currentWeekStart),
+                        year: currentWeekStart.getFullYear(),
+                        tasks: [{ name: title.trim(), priority: 'normal', completed: false }]
+                    });
+                    if (createRes.success) {
+                        weeklyPlan = createRes.data;
+                        renderGoals();
+                        utils.showToast('Đã thêm mục tiêu', 'success');
+                    }
+                    return;
+                }
+
+                const res = await api.updatePlan(weeklyPlan._id, {
+                    tasks: [...(weeklyPlan.tasks || []), { name: title.trim(), priority: 'normal', completed: false }]
+                });
+                if (res.success) {
+                    weeklyPlan = res.data;
+                    renderGoals();
+                    utils.showToast('Đã thêm mục tiêu', 'success');
+                }
+            } catch (error) {
+                console.error('Error adding goal:', error);
+                utils.showToast('Không thể thêm mục tiêu', 'error');
+            } finally {
+                utils.hideLoading();
+            }
+        }
+
+        async function toggleGoal(id) {
+            try {
+                if (!weeklyPlan) return;
+                const task = weeklyPlan.tasks.find(t => t._id === id);
+                if (!task) return;
+
+                task.completed = !task.completed;
+                const res = await api.updatePlan(weeklyPlan._id, { tasks: weeklyPlan.tasks });
+                if (res.success) {
+                    weeklyPlan = res.data;
+                    renderGoals();
+                    utils.showToast(task.completed ? 'Đã hoàn thành' : 'Đã bỏ đánh dấu', 'success');
+                } else {
+                    utils.showToast('Không thể cập nhật', 'error');
+                }
+            } catch (error) {
+                console.error('Error toggling goal:', error);
+                utils.showToast('Không thể cập nhật', 'error');
+            }
+        }
+
+        function toggleMobileSidebar() {
+            document.querySelector('.sidebar')?.classList.toggle('open');
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('taskModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeTaskModal();
+            }
+        });
+
+        // Render tasks lên lưới (gọi sau khi renderWeeklyGrid)
+        function renderTasksOnGrid() {
+            if (!weeklyPlan || !weeklyPlan.tasks) return;
+            // renderWeeklyGrid đã tích hợp sẵn task rendering
+            renderWeeklyGrid();
+        }
+
+        // Xóa task
+        async function deleteTask(taskId) {
+            if (!weeklyPlan || !confirm('Xóa công việc này?')) return;
+            try {
+                const remaining = weeklyPlan.tasks.filter(t => t._id !== taskId);
+                const res = await api.updatePlan(weeklyPlan._id, { tasks: remaining });
+                if (res.success) {
+                    weeklyPlan = res.data;
+                    renderGoals();
+                    utils.showToast('Đã xóa công việc', 'success');
+                }
+            } catch (error) {
+                utils.showToast('Không thể xóa', 'error');
+            }
+        }
+
+        // Initialize
+        init();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Rooms - TimeSkill</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/components.css">
+
+    <style>
+    /* ═══════════════════════════════════════
+       LOBBY — white theme (đồng bộ common.css)
+    ═══════════════════════════════════════ */
+    .page-container { padding: 25px; }
+
+    /* Hero header — giống social/tracker */
+    .page-header {
+        background: var(--gradient-primary);
+        color: white;
+        padding: 32px 36px;
+        border-radius: 20px;
+        margin-bottom: 24px;
+        box-shadow: 0 10px 30px rgba(102,126,234,.28);
+        position: relative;
+        overflow: hidden;
+    }
+    .page-header::before {
+        content:'';
+        position:absolute; top:-50%; right:-8%;
+        width:340px; height:340px;
+        background:rgba(255,255,255,.08);
+        border-radius:50%;
+    }
+    .page-header::after {
+        content:'';
+        position:absolute; bottom:-60%; left:30%;
+        width:220px; height:220px;
+        background:rgba(255,255,255,.05);
+        border-radius:50%;
+    }
+    .header-inner {
+        position:relative; z-index:1;
+        display:flex; align-items:center;
+        justify-content:space-between; flex-wrap:wrap; gap:16px;
+    }
+    .header-left { display:flex; align-items:center; gap:18px; }
+    .header-icon {
+        width:64px; height:64px;
+        background:rgba(255,255,255,.2);
+        backdrop-filter:blur(8px);
+        border-radius:16px;
+        display:flex; align-items:center; justify-content:center;
+        font-size:1.8rem;
+    }
+    .header-title h1 { margin:0; font-size:2rem; font-weight:700; color:#fff; }
+    .header-title p  { margin:4px 0 0; opacity:.9; font-size:.95rem; }
+    .header-actions  { display:flex; gap:10px; }
+
+    .btn-white {
+        background:#fff; color:var(--primary);
+        border:none; padding:10px 20px; border-radius:12px;
+        font-size:.9rem; font-weight:600; cursor:pointer;
+        display:flex; align-items:center; gap:8px;
+        transition:all .25s; box-shadow:0 4px 14px rgba(0,0,0,.1);
+    }
+    .btn-white:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,0,0,.15); }
+
+    .btn-white-outline {
+        background:rgba(255,255,255,.15); color:#fff;
+        border:1px solid rgba(255,255,255,.3);
+        padding:10px 18px; border-radius:12px;
+        font-size:.9rem; font-weight:500; cursor:pointer;
+        display:flex; align-items:center; gap:8px;
+        transition:all .25s;
+    }
+    .btn-white-outline:hover { background:rgba(255,255,255,.25); }
+
+    /* Stats */
+    .stats-grid {
+        display:grid;
+        grid-template-columns:repeat(auto-fit, minmax(200px,1fr));
+        gap:18px; margin-bottom:24px;
+    }
+    .stat-card {
+        background:#fff; padding:20px 22px; border-radius:16px;
+        box-shadow:var(--shadow-md);
+        display:flex; align-items:center; gap:14px;
+        transition:all .3s;
+    }
+    .stat-card:hover { transform:translateY(-3px); box-shadow:var(--shadow-lg); }
+    .stat-icon {
+        width:52px; height:52px; border-radius:14px;
+        display:flex; align-items:center; justify-content:center; font-size:1.4rem;
+    }
+    .stat-icon.purple { background:rgba(102,126,234,.12); color:var(--primary); }
+    .stat-icon.green  { background:rgba(16,185,129,.12);  color:var(--success); }
+    .stat-icon.orange { background:rgba(245,158,11,.12);  color:var(--warning); }
+    .stat-val { font-size:2rem; font-weight:700; color:var(--gray-900); line-height:1; }
+    .stat-lbl { font-size:.8rem; color:var(--gray-500); margin-top:3px; }
+
+    /* Section header */
+    .section-header {
+        display:flex; align-items:center; justify-content:space-between;
+        margin-bottom:16px;
+    }
+    .section-header h2 { margin:0; font-size:1.1rem; font-weight:600; color:var(--gray-800); }
+    .live-badge {
+        display:flex; align-items:center; gap:6px;
+        font-size:.75rem; font-weight:600; color:var(--success);
+    }
+    .live-dot {
+        width:8px; height:8px; background:var(--success); border-radius:50%;
+        animation:livePulse 1.6s infinite;
+    }
+    @keyframes livePulse {
+        0%,100%{opacity:1;transform:scale(1)}
+        50%{opacity:.5;transform:scale(1.4)}
+    }
+
+    /* Room cards */
+    .rooms-grid {
+        display:grid;
+        grid-template-columns:repeat(auto-fill, minmax(320px,1fr));
+        gap:18px;
+    }
+    .room-card {
+        background:#fff; border-radius:18px;
+        box-shadow:var(--shadow-md);
+        overflow:hidden; cursor:pointer;
+        border:2px solid transparent;
+        transition:all .3s;
+    }
+    .room-card:hover {
+        transform:translateY(-4px);
+        box-shadow:var(--shadow-xl);
+        border-color:var(--primary);
+    }
+
+    /* Card thumbnail */
+    .room-thumb {
+        height:100px;
+        background:var(--gradient-primary);
+        position:relative; overflow:hidden;
+        display:flex; align-items:center; justify-content:center;
+    }
+    .room-thumb::before {
+        content:''; position:absolute; inset:0;
+        background:linear-gradient(135deg,rgba(255,255,255,.08),transparent);
+    }
+    .room-thumb-pattern {
+        position:absolute; inset:0; opacity:.06;
+        background:repeating-linear-gradient(
+            45deg,
+            #fff 0,#fff 1px,transparent 0,transparent 50%
+        );
+        background-size:20px 20px;
+    }
+    .room-avatars {
+        display:flex; gap:6px; position:relative; z-index:1;
+    }
+    .mini-av {
+        width:44px; height:44px; border-radius:50%;
+        display:flex; align-items:center; justify-content:center;
+        font-size:1rem; font-weight:700; color:#fff;
+        border:2.5px solid rgba(255,255,255,.35);
+        flex-shrink:0;
+    }
+    .mini-av.more {
+        background:rgba(255,255,255,.2); font-size:.75rem;
+        color:rgba(255,255,255,.9);
+    }
+    .room-live-tag {
+        position:absolute; top:10px; right:10px;
+        background:rgba(255,255,255,.25); backdrop-filter:blur(6px);
+        color:#fff; font-size:.68rem; font-weight:700;
+        padding:3px 9px; border-radius:8px; letter-spacing:.06em;
+    }
+
+    .room-body { padding:16px 18px; }
+    .room-name {
+        font-size:1rem; font-weight:600; color:var(--gray-900);
+        margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .room-host { font-size:.8rem; color:var(--gray-500); margin-bottom:12px; }
+    .room-host i { margin-right:4px; }
+    .room-meta { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+    .room-pills { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+    .room-pill {
+        display:flex; align-items:center; gap:4px;
+        background:var(--gray-100); color:var(--gray-600);
+        padding:3px 9px; border-radius:20px; font-size:.75rem;
+    }
+    .room-pill i { color:var(--primary); font-size:.65rem; }
+
+    .btn-join {
+        background:var(--gradient-primary); color:#fff;
+        border:none; padding:8px 18px; border-radius:10px;
+        font-size:.83rem; font-weight:600; cursor:pointer;
+        display:flex; align-items:center; gap:6px;
+        transition:all .25s; white-space:nowrap;
+    }
+    .btn-join:hover { transform:translateY(-1px); box-shadow:0 4px 14px rgba(102,126,234,.35); }
+    .btn-join:disabled {
+        background:var(--gray-200); color:var(--gray-400);
+        cursor:not-allowed; transform:none; box-shadow:none;
+    }
+
+    .empty-state {
+        text-align:center; padding:60px 20px; color:var(--gray-500);
+        background:#fff; border-radius:18px; box-shadow:var(--shadow);
+    }
+    .empty-state i { font-size:3.5rem; margin-bottom:14px; opacity:.3; display:block; }
+    .empty-state h3 { color:var(--gray-700); margin:0 0 8px; }
+
+    /* ═══════════════════════════════════════
+       IN-ROOM VIEW
+    ═══════════════════════════════════════ */
+    #roomView {
+        display:none; position:fixed; inset:0;
+        background:#0d1117; z-index:5000;
+        flex-direction:column; font-family:inherit;
+    }
+    #roomView.active { display:flex; }
+
+    /* Top bar */
+    .rv-topbar {
+        height:58px;
+        background:rgba(13,17,23,.95);
+        border-bottom:1px solid rgba(255,255,255,.08);
+        display:flex; align-items:center; justify-content:space-between;
+        padding:0 20px; flex-shrink:0;
+        backdrop-filter:blur(10px);
+    }
+    .rv-topbar-name { font-size:1rem; font-weight:600; color:#fff; }
+    .rv-topbar-info { font-size:.78rem; color:#8b949e; margin-top:2px; }
+
+    /* Pomodoro timer */
+    .rv-timer {
+        display:flex; align-items:center; gap:12px;
+        background:rgba(255,255,255,.06);
+        border:1px solid rgba(255,255,255,.1);
+        border-radius:40px; padding:7px 18px;
+    }
+    .rv-timer-phase {
+        font-size:.68rem; font-weight:700;
+        text-transform:uppercase; letter-spacing:.1em;
+    }
+    .rv-timer-phase.focus  { color:#7ee787; }
+    .rv-timer-phase.rest   { color:#79c0ff; }
+    .rv-timer-val {
+        font-family:'Courier New',monospace;
+        font-size:1.4rem; font-weight:600; color:#fff;
+        min-width:58px; text-align:center;
+    }
+    .rv-timer-controls { display:flex; gap:4px; }
+    .rv-timer-btn {
+        width:30px; height:30px; border-radius:50%; border:none;
+        cursor:pointer; font-size:.72rem;
+        display:flex; align-items:center; justify-content:center;
+        transition:all .2s;
+    }
+    .rv-timer-btn.play  { background:var(--success); color:#fff; }
+    .rv-timer-btn.play:hover  { background:#059669; transform:scale(1.1); }
+    .rv-timer-btn.pause { background:var(--warning); color:#fff; }
+    .rv-timer-btn.pause:hover { background:#d97706; transform:scale(1.1); }
+    .rv-timer-btn.reset { background:rgba(255,255,255,.1); color:#8b949e; }
+    .rv-timer-btn.reset:hover { background:rgba(255,255,255,.18); color:#fff; }
+
+    .rv-clock { font-size:.8rem; color:#8b949e; }
+
+    /* Main room area */
+    .rv-main { flex:1; display:flex; overflow:hidden; }
+
+    /* Video grid */
+    .rv-grid {
+        flex:1; display:grid; gap:10px; padding:14px; overflow-y:auto;
+        align-content:start;
+    }
+    .rv-grid.g1 { grid-template-columns:1fr; }
+    .rv-grid.g2 { grid-template-columns:repeat(2,1fr); }
+    .rv-grid.g3,
+    .rv-grid.g4 { grid-template-columns:repeat(2,1fr); }
+    .rv-grid.g5,
+    .rv-grid.g6 { grid-template-columns:repeat(3,1fr); }
+    .rv-grid.gn { grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); }
+
+    .rv-tile {
+        border-radius:14px; overflow:hidden;
+        aspect-ratio:16/9; position:relative;
+        display:flex; align-items:center; justify-content:center;
+        transition:box-shadow .2s;
+    }
+    /* Gradient background per tile using hue rotation */
+    .rv-tile { background:linear-gradient(135deg,#1c2333,#0d1117); }
+    .rv-tile.me  { box-shadow:0 0 0 2px var(--primary), 0 0 18px rgba(102,126,234,.3); }
+    .rv-tile:not(.me):hover { box-shadow:0 0 0 1px rgba(255,255,255,.12); }
+
+    .rv-tile-bg {
+        position:absolute; inset:0;
+        opacity:.12;
+        background:radial-gradient(ellipse at 30% 40%, rgba(255,255,255,.5) 0%, transparent 60%);
+    }
+
+    .rv-tile-avatar {
+        width:72px; height:72px; border-radius:50%;
+        display:flex; align-items:center; justify-content:center;
+        font-size:1.9rem; font-weight:700; color:#fff;
+        position:relative; z-index:1;
+        box-shadow:0 4px 16px rgba(0,0,0,.4);
+    }
+
+    .rv-tile-name {
+        position:absolute; bottom:9px; left:9px;
+        background:rgba(0,0,0,.55); backdrop-filter:blur(4px);
+        border-radius:8px; padding:3px 9px;
+        font-size:.78rem; font-weight:500; color:#fff;
+        display:flex; align-items:center; gap:5px;
+        max-width:70%;
+    }
+    .rv-tile-task {
+        position:absolute; top:9px; left:9px;
+        background:rgba(0,0,0,.45); backdrop-filter:blur(4px);
+        border-radius:7px; padding:2px 8px;
+        font-size:.68rem; color:#8b949e;
+        max-width:65%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .rv-tile-host {
+        position:absolute; top:9px; right:9px;
+        background:var(--gradient-primary);
+        color:#fff; font-size:.62rem; font-weight:700;
+        padding:2px 7px; border-radius:6px;
+    }
+
+    /* Sidebar panels */
+    .rv-panel {
+        width:300px; flex-shrink:0;
+        background:#161b22; border-left:1px solid rgba(255,255,255,.07);
+        display:none; flex-direction:column;
+    }
+    .rv-panel.open { display:flex; }
+
+    .rv-panel-head {
+        padding:14px 16px; border-bottom:1px solid rgba(255,255,255,.07);
+        display:flex; align-items:center; justify-content:space-between;
+        flex-shrink:0;
+    }
+    .rv-panel-head h4 { margin:0; font-size:.9rem; font-weight:600; color:#e6edf3; }
+    .rv-panel-close {
+        background:none; border:none; color:#8b949e; cursor:pointer;
+        width:26px; height:26px; border-radius:6px;
+        display:flex; align-items:center; justify-content:center;
+        font-size:.9rem; transition:all .2s;
+    }
+    .rv-panel-close:hover { background:rgba(255,255,255,.08); color:#fff; }
+
+    /* Participants */
+    .rv-plist { flex:1; overflow-y:auto; padding:10px; display:flex; flex-direction:column; gap:4px; }
+    .rv-pitem {
+        display:flex; align-items:center; gap:10px;
+        padding:9px 10px; border-radius:10px; transition:background .2s;
+    }
+    .rv-pitem:hover { background:rgba(255,255,255,.05); }
+    .rv-pav {
+        width:36px; height:36px; border-radius:50%;
+        display:flex; align-items:center; justify-content:center;
+        font-weight:700; font-size:.85rem; color:#fff; flex-shrink:0;
+    }
+    .rv-pname { font-size:.85rem; font-weight:500; color:#e6edf3; }
+    .rv-ptask { font-size:.72rem; color:#8b949e; }
+    .rv-phost {
+        margin-left:auto; background:rgba(102,126,234,.2);
+        color:var(--primary); font-size:.62rem; font-weight:700;
+        padding:2px 6px; border-radius:5px;
+    }
+
+    /* Chat panel */
+    .rv-chat { flex:1; overflow-y:auto; padding:12px 14px; display:flex; flex-direction:column; gap:10px; }
+    .rv-chat::-webkit-scrollbar { width:4px; }
+    .rv-chat::-webkit-scrollbar-thumb { background:rgba(255,255,255,.08); border-radius:4px; }
+
+    .rv-msg { display:flex; gap:8px; }
+    .rv-msg-av {
+        width:28px; height:28px; border-radius:50%;
+        display:flex; align-items:center; justify-content:center;
+        font-size:.7rem; font-weight:700; color:#fff; flex-shrink:0;
+    }
+    .rv-msg-author { font-size:.75rem; font-weight:600; color:#e6edf3; }
+    .rv-msg-text   { font-size:.83rem; color:#8b949e; line-height:1.45; word-break:break-word; margin-top:2px; }
+    .rv-msg-time   { font-size:.68rem; color:rgba(255,255,255,.2); margin-top:3px; }
+    .rv-chat-empty { text-align:center; padding:40px 16px; color:#8b949e; font-size:.83rem; }
+    .rv-chat-empty i { display:block; font-size:2rem; margin-bottom:10px; opacity:.25; }
+
+    .rv-chat-input {
+        padding:10px 12px; border-top:1px solid rgba(255,255,255,.07);
+        display:flex; gap:8px; flex-shrink:0;
+    }
+    .rv-chat-textarea {
+        flex:1; background:rgba(255,255,255,.05);
+        border:1px solid rgba(255,255,255,.1); border-radius:10px;
+        padding:7px 11px; color:#e6edf3; font-family:inherit;
+        font-size:.85rem; resize:none; outline:none; max-height:72px;
+        transition:border-color .2s;
+    }
+    .rv-chat-textarea:focus { border-color:rgba(102,126,234,.5); }
+    .rv-chat-textarea::placeholder { color:rgba(255,255,255,.2); }
+    .rv-chat-send {
+        width:34px; height:34px; border-radius:9px;
+        background:var(--gradient-primary); border:none; color:#fff;
+        cursor:pointer; display:flex; align-items:center; justify-content:center;
+        font-size:.78rem; transition:all .2s; flex-shrink:0; align-self:flex-end;
+    }
+    .rv-chat-send:hover { transform:scale(1.08); }
+
+    /* Control bar */
+    .rv-controls {
+        height:72px; background:rgba(13,17,23,.95);
+        border-top:1px solid rgba(255,255,255,.07);
+        display:flex; align-items:center; justify-content:space-between;
+        padding:0 24px; flex-shrink:0;
+        backdrop-filter:blur(10px);
+    }
+    .rv-ctrl-group { display:flex; align-items:center; gap:8px; }
+
+    .rv-ctrl-btn {
+        display:flex; flex-direction:column; align-items:center; gap:3px;
+        width:52px; height:52px; border-radius:50%; border:none;
+        background:rgba(255,255,255,.08); color:#e6edf3;
+        cursor:pointer; font-size:1.05rem; transition:all .2s;
+    }
+    .rv-ctrl-btn:hover { background:rgba(255,255,255,.15); transform:scale(1.06); }
+    .rv-ctrl-btn.off { background:rgba(239,68,68,.18); color:#ef4444; }
+    .rv-ctrl-btn.off:hover { background:rgba(239,68,68,.28); }
+    .rv-ctrl-btn.active { background:rgba(102,126,234,.2); color:var(--primary); }
+    .rv-ctrl-lbl { font-size:.58rem; color:#8b949e; line-height:1; }
+
+    .rv-ctrl-btn-unread { position:relative; }
+    .rv-unread-dot {
+        position:absolute; top:8px; right:8px;
+        width:7px; height:7px; background:#ef4444; border-radius:50%;
+        display:none;
+    }
+    .rv-ctrl-btn-unread.has-unread .rv-unread-dot { display:block; }
+
+    .rv-leave-btn {
+        display:flex; align-items:center; gap:8px;
+        background:#ef4444; color:#fff; border:none;
+        padding:11px 24px; border-radius:12px;
+        font-size:.9rem; font-weight:600; cursor:pointer;
+        transition:all .25s;
+    }
+    .rv-leave-btn:hover { background:#dc2626; transform:scale(1.03); }
+
+    /* ═══════════════════════════════════════
+       MODALS
+    ═══════════════════════════════════════ */
+    .ts-modal {
+        display:none; position:fixed; inset:0;
+        background:rgba(0,0,0,.5); z-index:9000;
+        align-items:center; justify-content:center;
+        backdrop-filter:blur(3px);
+    }
+    .ts-modal.active { display:flex; }
+    .ts-modal-box {
+        background:#fff; border-radius:20px;
+        width:90%; max-width:520px; max-height:90vh; overflow-y:auto;
+        box-shadow:var(--shadow-xl);
+    }
+    .ts-modal-head {
+        padding:18px 24px; border-bottom:1px solid var(--gray-200);
+        display:flex; align-items:center; justify-content:space-between;
+    }
+    .ts-modal-head h3 { margin:0; font-size:1.05rem; font-weight:600; color:var(--gray-900); }
+    .ts-modal-close {
+        background:none; border:none; color:var(--gray-400); cursor:pointer;
+        width:30px; height:30px; border-radius:8px;
+        display:flex; align-items:center; justify-content:center;
+        font-size:1rem; transition:all .2s;
+    }
+    .ts-modal-close:hover { background:var(--gray-100); color:var(--gray-700); }
+    .ts-modal-body { padding:20px 24px; }
+    .ts-modal-foot {
+        padding:14px 24px; border-top:1px solid var(--gray-200);
+        display:flex; justify-content:flex-end; gap:10px;
+    }
+
+    .form-group { margin-bottom:16px; }
+    .form-label {
+        display:block; margin-bottom:6px;
+        font-size:.85rem; font-weight:500; color:var(--gray-700);
+    }
+    .form-control {
+        width:100%; padding:9px 13px;
+        border:2px solid var(--gray-200); border-radius:10px;
+        font-size:.9rem; outline:none; transition:border-color .2s;
+        font-family:inherit; color:var(--gray-800);
+    }
+    .form-control:focus { border-color:var(--primary); }
+    textarea.form-control { resize:vertical; min-height:76px; }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+    /* Toggle switch */
+    .form-toggle {
+        display:flex; align-items:center; justify-content:space-between;
+        background:var(--gray-50); border:1px solid var(--gray-200);
+        border-radius:10px; padding:10px 14px; margin-bottom:10px;
+    }
+    .form-toggle-label { font-size:.88rem; color:var(--gray-700); }
+    .toggle {
+        width:40px; height:22px;
+        background:var(--gray-300); border-radius:11px; position:relative;
+        cursor:pointer; transition:background .2s;
+    }
+    .toggle.on { background:var(--success); }
+    .toggle::after {
+        content:''; position:absolute;
+        width:16px; height:16px; background:#fff; border-radius:50%;
+        top:3px; left:3px; transition:left .2s;
+        box-shadow:0 1px 4px rgba(0,0,0,.2);
+    }
+    .toggle.on::after { left:21px; }
+
+    /* Loading */
+    .ts-loading {
+        display:none; position:fixed; inset:0;
+        background:rgba(0,0,0,.45); z-index:99999;
+        align-items:center; justify-content:center; backdrop-filter:blur(3px);
+    }
+    .ts-loading.active { display:flex; }
+    .ts-spinner {
+        width:46px; height:46px; border-radius:50%;
+        border:3px solid rgba(255,255,255,.2);
+        border-top-color:var(--primary);
+        animation:spin .75s linear infinite;
+    }
+    @keyframes spin { to{ transform:rotate(360deg); } }
+
+    /* Avatar palette */
+    .av-0 { background:linear-gradient(135deg,#667eea,#764ba2); }
+    .av-1 { background:linear-gradient(135deg,#3b82f6,#1d4ed8); }
+    .av-2 { background:linear-gradient(135deg,#10b981,#059669); }
+    .av-3 { background:linear-gradient(135deg,#8b5cf6,#6d28d9); }
+    .av-4 { background:linear-gradient(135deg,#f59e0b,#d97706); }
+    .av-5 { background:linear-gradient(135deg,#ec4899,#be185d); }
+    .av-6 { background:linear-gradient(135deg,#14b8a6,#0f766e); }
+    .av-7 { background:linear-gradient(135deg,#ef4444,#dc2626); }
+
+    /* Scroll */
+    .rv-plist::-webkit-scrollbar { width:4px; }
+    .rv-plist::-webkit-scrollbar-thumb { background:rgba(255,255,255,.08); border-radius:4px; }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     LOBBY
+═══════════════════════════════════════════ -->
+<div id="lobbyView">
+    <div id="sidebarContainer"></div>
+    <div class="main-content">
+
+        <div class="top-header">
+            <div class="header-left"><h1>Study Rooms</h1></div>
+            <div class="header-right"><div id="notificationContainer"></div></div>
+        </div>
+
+        <div class="page-container">
+
+            <!-- Hero -->
+            <div class="page-header">
+                <div class="header-inner">
+                    <div class="header-left">
+                        <div class="header-icon">🎓</div>
+                        <div class="header-title">
+                            <h1>Phòng Học Nhóm</h1>
+                            <p>Học cùng bạn bè với Pomodoro timer — như Google Meet cho việc học</p>
+                        </div>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn-white" onclick="openCreateModal()">
+                            <i class="fas fa-video"></i> Tạo phòng mới
+                        </button>
+                        <button class="btn-white-outline" onclick="loadRooms()">
+                            <i class="fas fa-sync-alt"></i> Làm mới
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon purple"><i class="fas fa-door-open"></i></div>
+                    <div>
+                        <div class="stat-val" id="totalRoomsCount">0</div>
+                        <div class="stat-lbl">Phòng đang mở</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green"><i class="fas fa-users"></i></div>
+                    <div>
+                        <div class="stat-val" id="totalParticipantsCount">0</div>
+                        <div class="stat-lbl">Đang học</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon orange"><i class="fas fa-clock"></i></div>
+                    <div>
+                        <div class="stat-val" id="totalStudyTimeCount">0</div>
+                        <div class="stat-lbl">Giờ học hôm nay</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rooms -->
+            <div class="section-header">
+                <h2>Phòng học đang mở</h2>
+                <div class="live-badge"><div class="live-dot"></div> LIVE</div>
+            </div>
+            <!-- Rejoin banner -->
+            <div id="rejoinBanner" style="display:none; margin-bottom:18px;">
+                <div style="background:linear-gradient(135deg,#667eea,#764ba2); border-radius:16px; padding:18px 24px; color:#fff; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; box-shadow:0 6px 20px rgba(102,126,234,.3);">
+                    <div style="display:flex; align-items:center; gap:14px;">
+                        <div style="width:44px;height:44px;background:rgba(255,255,255,.2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;">🎓</div>
+                        <div>
+                            <div style="font-weight:600; font-size:1rem;">Bạn đang trong phòng: <span id="rejoinRoomName">...</span></div>
+                            <div style="opacity:.85; font-size:.85rem; margin-top:2px;">Tiếp tục phiên học hay rời phòng?</div>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:10px;">
+                        <button onclick="rejoinRoom()" style="background:#fff;color:var(--primary);border:none;padding:9px 20px;border-radius:10px;font-weight:600;cursor:pointer;font-size:.88rem;transition:all .2s;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
+                            <i class="fas fa-sign-in-alt"></i> Vào lại phòng
+                        </button>
+                        <button onclick="leaveRejoinRoom()" style="background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4);padding:9px 16px;border-radius:10px;font-weight:500;cursor:pointer;font-size:.88rem;transition:all .2s;" onmouseover="this.style.background='rgba(255,255,255,.3)'" onmouseout="this.style.background='rgba(255,255,255,.2)'">
+                            <i class="fas fa-sign-out-alt"></i> Rời phòng
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="roomsContainer">
+                <div style="text-align:center;padding:50px">
+                    <div class="ts-spinner" style="margin:auto;border-top-color:var(--primary);border-color:var(--gray-200);"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     IN-ROOM VIEW
+═══════════════════════════════════════════ -->
+<div id="roomView">
+
+    <!-- Top bar -->
+    <div class="rv-topbar">
+        <div>
+            <div class="rv-topbar-name" id="rvRoomName">Phòng học</div>
+            <div class="rv-topbar-info" id="rvRoomInfo">0 người đang học</div>
+        </div>
+
+        <!-- Pomodoro timer -->
+        <div class="rv-timer">
+            <div>
+                <div class="rv-timer-phase focus" id="rvTimerPhase">TẬP TRUNG</div>
+                <div class="rv-timer-val" id="rvTimerVal">25:00</div>
+            </div>
+            <div class="rv-timer-controls">
+                <button id="rvBtnPlay"  class="rv-timer-btn play"  onclick="startTimer()"><i class="fas fa-play"></i></button>
+                <button id="rvBtnPause" class="rv-timer-btn pause" onclick="pauseTimer()" style="display:none"><i class="fas fa-pause"></i></button>
+                <button                 class="rv-timer-btn reset" onclick="resetTimer()"><i class="fas fa-redo"></i></button>
+            </div>
+        </div>
+
+        <div class="rv-clock" id="rvClock"></div>
+    </div>
+
+    <!-- Body -->
+    <div class="rv-main">
+
+        <!-- Video grid -->
+        <div class="rv-grid g1" id="rvGrid"></div>
+
+        <!-- Participants panel -->
+        <div class="rv-panel" id="rvParticipants">
+            <div class="rv-panel-head">
+                <h4><i class="fas fa-users" style="margin-right:7px;color:var(--primary);"></i>Thành viên</h4>
+                <button class="rv-panel-close" onclick="toggleParticipants()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="rv-plist" id="rvPList"></div>
+        </div>
+
+        <!-- Chat panel -->
+        <div class="rv-panel" id="rvChat">
+            <div class="rv-panel-head">
+                <h4><i class="fas fa-comments" style="margin-right:7px;color:var(--primary);"></i>Tin nhắn nhóm</h4>
+                <button class="rv-panel-close" onclick="toggleChat()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="rv-chat" id="rvChatMsgs">
+                <div class="rv-chat-empty"><i class="fas fa-comments"></i>Hãy gửi tin nhắn đầu tiên!</div>
+            </div>
+            <div class="rv-chat-input">
+                <textarea class="rv-chat-textarea" id="rvChatInput" placeholder="Nhắn gì đó..." rows="1"
+                    onkeydown="handleChatKey(event)"></textarea>
+                <button class="rv-chat-send" onclick="sendChat()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Control bar -->
+    <div class="rv-controls">
+        <div class="rv-ctrl-group">
+            <button class="rv-ctrl-btn" id="rvBtnMic" onclick="toggleMic()">
+                <i class="fas fa-microphone"></i>
+                <span class="rv-ctrl-lbl">Mic</span>
+            </button>
+            <button class="rv-ctrl-btn" id="rvBtnCam" onclick="toggleCam()">
+                <i class="fas fa-video"></i>
+                <span class="rv-ctrl-lbl">Camera</span>
+            </button>
+        </div>
+
+        <div class="rv-ctrl-group">
+            <button class="rv-ctrl-btn rv-ctrl-btn-unread" id="rvBtnChat" onclick="toggleChat()">
+                <i class="fas fa-comment-dots"></i>
+                <div class="rv-unread-dot"></div>
+                <span class="rv-ctrl-lbl">Chat</span>
+            </button>
+            <button class="rv-ctrl-btn" id="rvBtnPeople" onclick="toggleParticipants()">
+                <i class="fas fa-users"></i>
+                <span class="rv-ctrl-lbl">Thành viên</span>
+            </button>
+            <button class="rv-ctrl-btn" onclick="toggleTask()">
+                <i class="fas fa-tasks"></i>
+                <span class="rv-ctrl-lbl">Nhiệm vụ</span>
+            </button>
+        </div>
+
+        <div class="rv-ctrl-group">
+            <button class="rv-leave-btn" onclick="leaveRoom()">
+                <i class="fas fa-phone-slash"></i> Rời phòng
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MODAL: Tạo phòng
+═══════════════════════════════════════════ -->
+<div id="createModal" class="ts-modal">
+    <div class="ts-modal-box">
+        <div class="ts-modal-head">
+            <h3><i class="fas fa-video" style="color:var(--primary);margin-right:8px;"></i>Tạo phòng học mới</h3>
+            <button class="ts-modal-close" onclick="closeCreateModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="ts-modal-body">
+            <div class="form-group">
+                <label class="form-label">Tên phòng <span style="color:var(--danger)">*</span></label>
+                <input type="text" class="form-control" id="fRoomName"
+                       placeholder="VD: Học Toán cao cấp A2..." maxlength="100">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Mô tả</label>
+                <textarea class="form-control" id="fRoomDesc"
+                          placeholder="Mô tả ngắn..." maxlength="300"></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Số người tối đa</label>
+                    <input type="number" class="form-control" id="fMaxP" value="10" min="2" max="50">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tags (cách bởi dấu phẩy)</label>
+                    <input type="text" class="form-control" id="fTags" placeholder="toán, IELTS...">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">⏱ Tập trung (phút)</label>
+                    <input type="number" class="form-control" id="fPomodoro" value="25" min="5" max="60">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">☕ Nghỉ (phút)</label>
+                    <input type="number" class="form-control" id="fBreak" value="5" min="1" max="30">
+                </div>
+            </div>
+            <div class="form-toggle">
+                <span class="form-toggle-label">🌐 Phòng công khai</span>
+                <div class="toggle on" id="fPublic" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="form-toggle">
+                <span class="form-toggle-label">💬 Cho phép chat</span>
+                <div class="toggle on" id="fChat" onclick="this.classList.toggle('on')"></div>
+            </div>
+        </div>
+        <div class="ts-modal-foot">
+            <button class="btn btn-secondary" onclick="closeCreateModal()">Hủy</button>
+            <button class="btn btn-primary" onclick="createRoom()">
+                <i class="fas fa-video"></i> Tạo phòng
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: Task -->
+<div id="taskModal" class="ts-modal">
+    <div class="ts-modal-box" style="max-width:400px">
+        <div class="ts-modal-head">
+            <h3>📌 Đang học gì?</h3>
+            <button class="ts-modal-close" onclick="closeTaskModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="ts-modal-body">
+            <div class="form-group">
+                <label class="form-label">Nhiệm vụ hiện tại</label>
+                <input type="text" class="form-control" id="fTask"
+                       placeholder="VD: Giải bài tập Giải tích chương 3">
+            </div>
+        </div>
+        <div class="ts-modal-foot">
+            <button class="btn btn-secondary" onclick="closeTaskModal()">Hủy</button>
+            <button class="btn btn-primary" onclick="saveTask()">
+                <i class="fas fa-check"></i> Lưu
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="ts-loading" id="tsLoading"><div class="ts-spinner"></div></div>
+
+<!-- Scripts -->
+<script src="js/utils.js"></script>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/sidebar-component.js"></script>
+<script src="js/notification-component.js"></script>
+
+<script>
+// ─── State ────────────────────────────────────────────────────────────────
+let currentUser  = null;
+let currentRoom  = null;
+let rooms        = [];
+let chatMsgs     = [];
+let timerInt     = null;
+let timerSecs    = 0;
+let timerRunning = false;
+let micOn = true, camOn = false, chatOpen = false, peopleOpen = false;
+
+const AV = ['av-0','av-1','av-2','av-3','av-4','av-5','av-6','av-7'];
+function avColor(s=''){let h=0;for(let c of s)h=(h*31+c.charCodeAt(0))&0xffff;return AV[h%AV.length];}
+function initials(n=''){return n.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)||'?';}
+
+// ─── Init ─────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+    await loadUser();
+    await loadRooms();
+    setInterval(loadRooms, 30000);
+    setInterval(() => {
+        const el = document.getElementById('rvClock');
+        if (el) el.textContent = new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    }, 1000);
+});
+
+async function loadUser() {
+    try {
+        currentUser = api.getUser();
+        if (!currentUser) { window.location.href = 'login.html'; return; }
+        SidebarComponent.inject('rooms', currentUser);
+        NotificationComponent.inject('notificationContainer');
+        NotificationComponent.startAutoRefresh();
+        const res = await api.getMe();
+        if (res.success) currentUser = res.data;
+    } catch (e) { window.location.href = 'login.html'; }
+}
+
+// ─── Rooms ────────────────────────────────────────────────────────────────
+async function loadRooms() {
+    try {
+        const res = await api.getStudyRooms({ status: 'active' });
+        if (!res.success) return;
+        rooms = res.data || [];
+        updateStats();
+        renderRooms();
+        const uid = currentUser?._id;
+        const myRoom = uid ? rooms.find(r => r.participants.some(p => p.user?._id === uid)) : null;
+        if (myRoom && !currentRoom) {
+            // ✅ FIX: Không tự vào phòng — hiện banner cho user chọn
+            showRejoinBanner(myRoom);
+        } else if (currentRoom) {
+            const fresh = rooms.find(r => r._id === currentRoom._id);
+            if (fresh) { currentRoom = fresh; refreshRoom(); }
+        }
+    } catch (e) { console.error(e); }
+}
+
+function updateStats() {
+    document.getElementById('totalRoomsCount').textContent = rooms.length;
+    document.getElementById('totalParticipantsCount').textContent = rooms.reduce((s,r)=>s+r.participants.length,0);
+}
+
+function renderRooms() {
+    const uid = currentUser?._id;
+    const available = rooms.filter(r => !r.participants.some(p => p.user?._id === uid));
+    const c = document.getElementById('roomsContainer');
+    if (!available.length) {
+        c.innerHTML = `<div class="empty-state">
+            <i class="fas fa-door-closed"></i>
+            <h3>Chưa có phòng nào đang mở</h3>
+            <p>Tạo phòng đầu tiên và mời bạn bè vào học cùng!</p>
+        </div>`;
+        return;
+    }
+    c.innerHTML = `<div class="rooms-grid">${available.map(roomCard).join('')}</div>`;
+}
+
+function roomCard(room) {
+    const pCount = room.participants.length;
+    const avHtml = room.participants.slice(0,3).map(p => {
+        const name = p.user?.fullName || p.user?.username || '?';
+        return `<div class="mini-av ${avColor(name)}">${initials(name)}</div>`;
+    }).join('') + (pCount > 3 ? `<div class="mini-av more">+${pCount-3}</div>` : '');
+
+    const full = pCount >= room.maxParticipants;
+    const tags = (room.tags||[]).slice(0,3).map(t=>`<span class="room-pill">${esc(t)}</span>`).join('');
+
+    return `
+    <div class="room-card">
+        <div class="room-thumb">
+            <div class="room-thumb-pattern"></div>
+            <div class="room-avatars">${avHtml||'<span style="color:rgba(255,255,255,.6);font-size:.82rem;">Chưa có ai</span>'}</div>
+            <div class="room-live-tag">● LIVE</div>
+        </div>
+        <div class="room-body">
+            <div class="room-name">${esc(room.name)}</div>
+            <div class="room-host"><i class="fas fa-user-circle"></i>${esc(room.host?.fullName||room.host?.username||'?')}</div>
+            <div class="room-meta">
+                <div class="room-pills">
+                    <span class="room-pill"><i class="fas fa-users"></i>${pCount}/${room.maxParticipants}</span>
+                    <span class="room-pill"><i class="fas fa-clock"></i>${room.settings?.pomodoroLength||25} phút</span>
+                    ${room.settings?.allowChat?`<span class="room-pill"><i class="fas fa-comments"></i></span>`:''}
+                    ${tags}
+                </div>
+                <button class="btn-join" onclick="joinRoom('${room._id}',event)" ${full?'disabled':''}>
+                    ${full?'<i class="fas fa-lock"></i> Đầy':'<i class="fas fa-sign-in-alt"></i> Vào học'}
+                </button>
+            </div>
+        </div>
+    </div>`;
+}
+
+// ─── Create room ──────────────────────────────────────────────────────────
+function openCreateModal()  { document.getElementById('createModal').classList.add('active'); }
+function closeCreateModal() {
+    document.getElementById('createModal').classList.remove('active');
+    document.getElementById('fRoomName').value = '';
+}
+async function createRoom() {
+    const name = document.getElementById('fRoomName').value.trim();
+    if (!name) { utils.showToast('Vui lòng nhập tên phòng','warning'); return; }
+    showLoad();
+    try {
+        const res = await api.createStudyRoom({
+            name,
+            description: document.getElementById('fRoomDesc').value.trim(),
+            maxParticipants: +document.getElementById('fMaxP').value||10,
+            isPublic: document.getElementById('fPublic').classList.contains('on'),
+            tags: document.getElementById('fTags').value.split(',').map(t=>t.trim()).filter(Boolean),
+            settings: {
+                mode:'pomodoro',
+                pomodoroLength: +document.getElementById('fPomodoro').value||25,
+                breakLength:    +document.getElementById('fBreak').value||5,
+                allowChat: document.getElementById('fChat').classList.contains('on'),
+            },
+            currentTask:'Đang học tập'
+        });
+        hideLoad();
+        if (res.success) {
+            utils.showToast('Tạo phòng thành công!','success');
+            closeCreateModal();
+            currentRoom = res.data;
+            await loadRooms();
+            enterRoom(res.data);
+        } else { utils.showToast(res.message||'Lỗi tạo phòng','error'); }
+    } catch(e) { hideLoad(); utils.showToast('Lỗi kết nối','error'); }
+}
+
+// ─── Join room ────────────────────────────────────────────────────────────
+async function joinRoom(id, e) {
+    if (e) e.stopPropagation();
+    showLoad();
+    try {
+        const res = await api.joinStudyRoom(id, 'Đang học tập');
+        hideLoad();
+        if (res.success) {
+            utils.showToast('Đã vào phòng!','success');
+            currentRoom = res.data;
+            await loadRooms();
+            enterRoom(res.data);
+        } else { utils.showToast(res.message||'Không thể vào phòng','error'); }
+    } catch(e) { hideLoad(); utils.showToast('Lỗi kết nối','error'); }
+}
+
+// ─── Room view ────────────────────────────────────────────────────────────
+function enterRoom(room) {
+    currentRoom = room;
+    document.getElementById('lobbyView').style.display = 'none';
+    document.getElementById('roomView').classList.add('active');
+    timerSecs = (room.settings?.pomodoroLength||25)*60;
+    refreshRoom();
+    updateTimerDisplay(timerSecs);
+}
+
+function exitRoom() {
+    document.getElementById('roomView').classList.remove('active');
+    document.getElementById('lobbyView').style.display = '';
+    currentRoom = null;
+    stopTimer();
+}
+
+function refreshRoom() {
+    if (!currentRoom) return;
+    const p = currentRoom.participants||[];
+    document.getElementById('rvRoomName').textContent = currentRoom.name;
+    document.getElementById('rvRoomInfo').textContent = `${p.length} người đang học`;
+    renderGrid(p);
+    renderPList(p);
+}
+
+function renderGrid(participants) {
+    const grid = document.getElementById('rvGrid');
+    const n = participants.length;
+    grid.className = 'rv-grid ' + (n===1?'g1':n===2?'g2':n<=4?'g3':n<=6?'g5':'gn');
+
+    const tiles = (participants.length ? participants : [{user: currentUser, currentTask:'Đang học...'}]).map(p => {
+        const u = p.user||{};
+        const name = u.fullName||u.username||'User';
+        const isMe = u._id === currentUser?._id;
+        const isHost = u._id === currentRoom?.host?._id;
+        const task = p.currentTask||'Đang học...';
+        const clr = avColor(name);
+        return `
+        <div class="rv-tile ${isMe?'me':''}">
+            <div class="rv-tile-bg"></div>
+            <div class="rv-tile-avatar ${clr}">${initials(name)}</div>
+            <div class="rv-tile-task">${esc(task)}</div>
+            ${isHost?'<div class="rv-tile-host">HOST</div>':''}
+            <div class="rv-tile-name">
+                <i class="fas fa-${isMe&&!micOn?'microphone-slash':'microphone'}"
+                   style="font-size:.6rem;color:${isMe&&!micOn?'#ef4444':'#7ee787'}"></i>
+                ${esc(name+(isMe?' (Bạn)':''))}
+            </div>
+        </div>`;
+    });
+    grid.innerHTML = tiles.join('');
+}
+
+function renderPList(participants) {
+    const list = document.getElementById('rvPList');
+    list.innerHTML = (participants.length ? participants : []).map(p => {
+        const u = p.user||{};
+        const name = u.fullName||u.username||'User';
+        const isHost = u._id === currentRoom?.host?._id;
+        return `
+        <div class="rv-pitem">
+            <div class="rv-pav ${avColor(name)}">${initials(name)}</div>
+            <div style="flex:1;min-width:0">
+                <div class="rv-pname">${esc(name)}</div>
+                <div class="rv-ptask">${esc(p.currentTask||'Đang học...')}</div>
+            </div>
+            ${isHost?'<span class="rv-phost">HOST</span>':''}
+        </div>`;
+    }).join('');
+}
+
+// ─── Leave ────────────────────────────────────────────────────────────────
+async function leaveRoom() {
+    if (!currentRoom || !confirm('Rời phòng học?')) return;
+    showLoad();
+    try {
+        await api.leaveStudyRoom(currentRoom._id);
+        hideLoad();
+        utils.showToast('Đã rời phòng','info');
+        exitRoom();
+        await loadRooms();
+    } catch(e) { hideLoad(); utils.showToast('Lỗi','error'); }
+}
+
+// ─── Timer ────────────────────────────────────────────────────────────────
+async function startTimer() {
+    if (!currentRoom) return;
+    try {
+        const r = await api.post(`/rooms/${currentRoom._id}/timer/start`);
+        if (r.success) {
+            document.getElementById('rvBtnPlay').style.display  = 'none';
+            document.getElementById('rvBtnPause').style.display = 'flex';
+            timerRunning = true; startLocalTimer();
+            utils.showToast('Timer đã bắt đầu!','success');
+        }
+    } catch(e){}
+}
+async function pauseTimer() {
+    if (!currentRoom) return;
+    try {
+        await api.post(`/rooms/${currentRoom._id}/timer/pause`);
+        document.getElementById('rvBtnPlay').style.display  = 'flex';
+        document.getElementById('rvBtnPause').style.display = 'none';
+        timerRunning = false; stopTimer();
+        utils.showToast('Đã tạm dừng','info');
+    } catch(e){}
+}
+async function resetTimer() {
+    if (!currentRoom) return;
+    try { await api.post(`/rooms/${currentRoom._id}/timer/reset`); } catch(e){}
+    document.getElementById('rvBtnPlay').style.display  = 'flex';
+    document.getElementById('rvBtnPause').style.display = 'none';
+    timerRunning = false; stopTimer();
+    timerSecs = (currentRoom.settings?.pomodoroLength||25)*60;
+    updateTimerDisplay(timerSecs);
+}
+function startLocalTimer() {
+    stopTimer();
+    timerInt = setInterval(() => {
+        if (timerSecs > 0) { timerSecs--; updateTimerDisplay(timerSecs); }
+        else {
+            stopTimer(); timerRunning = false;
+            document.getElementById('rvBtnPlay').style.display  = 'flex';
+            document.getElementById('rvBtnPause').style.display = 'none';
+            utils.showToast('⏰ Hết giờ tập trung! Nghỉ ngơi nào.','success');
+        }
+    }, 1000);
+}
+function stopTimer() { if (timerInt) { clearInterval(timerInt); timerInt = null; } }
+function updateTimerDisplay(s) {
+    const m = Math.floor(s/60), sc = s%60;
+    document.getElementById('rvTimerVal').textContent =
+        `${String(m).padStart(2,'0')}:${String(sc).padStart(2,'0')}`;
+}
+
+// ─── UI toggles ───────────────────────────────────────────────────────────
+function toggleMic() {
+    micOn = !micOn;
+    const b = document.getElementById('rvBtnMic');
+    b.classList.toggle('off',!micOn);
+    b.querySelector('i').className = micOn?'fas fa-microphone':'fas fa-microphone-slash';
+    utils.showToast(micOn?'Mic đã bật':'Mic đã tắt','info');
+    if (currentRoom) renderGrid(currentRoom.participants||[]);
+}
+function toggleCam() {
+    camOn = !camOn;
+    const b = document.getElementById('rvBtnCam');
+    b.classList.toggle('off',!camOn);
+    b.querySelector('i').className = camOn?'fas fa-video':'fas fa-video-slash';
+    utils.showToast(camOn?'Camera đã bật':'Camera đã tắt','info');
+}
+function toggleChat() {
+    chatOpen = !chatOpen;
+    document.getElementById('rvChat').classList.toggle('open', chatOpen);
+    document.getElementById('rvBtnChat').classList.toggle('active', chatOpen);
+    if (chatOpen) {
+        document.getElementById('rvBtnChat').classList.remove('has-unread');
+        setTimeout(() => {
+            const el = document.getElementById('rvChatMsgs');
+            el.scrollTop = el.scrollHeight;
+        }, 80);
+    }
+}
+function toggleParticipants() {
+    peopleOpen = !peopleOpen;
+    document.getElementById('rvParticipants').classList.toggle('open', peopleOpen);
+    document.getElementById('rvBtnPeople').classList.toggle('active', peopleOpen);
+}
+
+// ─── Chat ─────────────────────────────────────────────────────────────────
+function handleChatKey(e) { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();} }
+function sendChat() {
+    const input = document.getElementById('rvChatInput');
+    const text = input.value.trim();
+    if (!text) return;
+    const name = currentUser?.fullName||currentUser?.username||'Bạn';
+    chatMsgs.push({ name, text, time: new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}) });
+    input.value = '';
+    renderChat();
+    if (!chatOpen) document.getElementById('rvBtnChat').classList.add('has-unread');
+}
+function renderChat() {
+    const c = document.getElementById('rvChatMsgs');
+    if (!chatMsgs.length) {
+        c.innerHTML = `<div class="rv-chat-empty"><i class="fas fa-comments"></i>Hãy gửi tin nhắn đầu tiên!</div>`;
+        return;
+    }
+    c.innerHTML = chatMsgs.map(m=>`
+        <div class="rv-msg">
+            <div class="rv-msg-av ${avColor(m.name)}">${initials(m.name)}</div>
+            <div>
+                <div class="rv-msg-author">${esc(m.name)}</div>
+                <div class="rv-msg-text">${esc(m.text)}</div>
+                <div class="rv-msg-time">${m.time}</div>
+            </div>
+        </div>`).join('');
+    c.scrollTop = c.scrollHeight;
+}
+
+// ─── Task ──────────────────────────────────────────────────────────────────
+function toggleTask() {
+    const me = currentRoom?.participants?.find(p => p.user?._id === currentUser?._id);
+    document.getElementById('fTask').value = me?.currentTask||'';
+    document.getElementById('taskModal').classList.add('active');
+}
+function closeTaskModal() { document.getElementById('taskModal').classList.remove('active'); }
+async function saveTask() {
+    const task = document.getElementById('fTask').value.trim();
+    closeTaskModal();
+    if (!currentRoom) return;
+    try {
+        await api.updateRoomStatus(currentRoom._id, 'active', task);
+        utils.showToast('Đã cập nhật nhiệm vụ!','success');
+        await loadRooms();
+    } catch(e){}
+}
+
+// ─── Rejoin banner ───────────────────────────────────────────────────────
+let pendingRejoinRoom = null;
+
+function showRejoinBanner(room) {
+    pendingRejoinRoom = room;
+    document.getElementById('rejoinRoomName').textContent = room.name;
+    document.getElementById('rejoinBanner').style.display = 'block';
+}
+function hideRejoinBanner() {
+    document.getElementById('rejoinBanner').style.display = 'none';
+    pendingRejoinRoom = null;
+}
+function rejoinRoom() {
+    if (!pendingRejoinRoom) return;
+    currentRoom = pendingRejoinRoom;
+    hideRejoinBanner();
+    enterRoom(currentRoom);
+}
+async function leaveRejoinRoom() {
+    if (!pendingRejoinRoom) return;
+    showLoad();
+    try {
+        await api.leaveStudyRoom(pendingRejoinRoom._id);
+        hideLoad();
+        hideRejoinBanner();
+        utils.showToast('Đã rời phòng','info');
+        await loadRooms();
+    } catch(e) { hideLoad(); hideRejoinBanner(); }
+}
+
+// ─── Utils ────────────────────────────────────────────────────────────────
+function esc(t='') { const d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
+function showLoad() { document.getElementById('tsLoading').classList.add('active'); }
+function hideLoad() { document.getElementById('tsLoading').classList.remove('active'); }
+</script>
+</body>
+</html>

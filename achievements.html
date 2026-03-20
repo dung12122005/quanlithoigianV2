@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Achievements - TimeSkill</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/components.css">
+    <style>
+        .page-container { padding: 25px; }
+
+        .page-header {
+            background: linear-gradient(135deg, #7c3aed 0%, #4c1d95 100%);
+            color: white; padding: 35px; border-radius: 20px;
+            margin-bottom: 25px; box-shadow: 0 10px 30px rgba(124,58,237,.35);
+            position: relative; overflow: hidden;
+        }
+        .page-header::before { content:''; position:absolute; top:-50%; right:-10%; width:420px; height:420px; background:rgba(255,255,255,.07); border-radius:50%; }
+        .page-header::after  { content:''; position:absolute; bottom:-60%; left:-5%; width:300px; height:300px; background:rgba(255,255,255,.05); border-radius:50%; }
+        .header-content { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px; }
+        .page-title-section { display:flex; align-items:center; gap:20px; }
+        .page-icon { width:72px; height:72px; background:rgba(255,255,255,.2); backdrop-filter:blur(10px); border-radius:18px; display:flex; align-items:center; justify-content:center; font-size:2.2rem; }
+        .page-title h1 { margin:0; font-size:2.1rem; font-weight:800; letter-spacing:-.5px; }
+        .page-title p  { margin:6px 0 0; opacity:.85; font-size:1rem; }
+        .unlock-badge { background:rgba(255,255,255,.18); backdrop-filter:blur(10px); border-radius:16px; padding:18px 28px; text-align:center; border:1px solid rgba(255,255,255,.2); }
+        .unlock-badge .big-num { font-size:2.4rem; font-weight:800; line-height:1; }
+        .unlock-badge .small-txt { font-size:.82rem; opacity:.8; margin-top:4px; }
+
+        .stats-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:14px; margin-bottom:24px; }
+        .stat-card { background:#fff; padding:18px 16px; border-radius:14px; box-shadow:0 2px 12px rgba(0,0,0,.07); text-align:center; }
+        .stat-val { font-size:1.9rem; font-weight:800; }
+        .stat-val.purple { color:#7c3aed; }
+        .stat-val.amber  { color:#f59e0b; }
+        .stat-val.green  { color:#10b981; }
+        .stat-lbl { font-size:.78rem; color:#6b7280; margin-top:5px; }
+
+        .filter-bar { background:#fff; padding:14px 18px; border-radius:14px; box-shadow:0 2px 12px rgba(0,0,0,.07); margin-bottom:22px; display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+        .filter-grp { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+        .filter-lbl { font-size:.78rem; font-weight:700; color:#374151; white-space:nowrap; }
+        .filter-btn { padding:5px 13px; border:1.5px solid #e5e7eb; border-radius:20px; background:#fff; cursor:pointer; font-size:.78rem; font-weight:600; color:#6b7280; transition:all .2s; }
+        .filter-btn.active { background:linear-gradient(135deg,#7c3aed,#4c1d95); color:#fff; border-color:transparent; box-shadow:0 3px 10px rgba(124,58,237,.3); }
+        .filter-btn:hover:not(.active) { border-color:#7c3aed; color:#7c3aed; }
+        .filter-sep { width:1px; height:24px; background:#e5e7eb; }
+        .search-wrap { margin-left:auto; position:relative; }
+        .search-wrap i { position:absolute; left:11px; top:50%; transform:translateY(-50%); color:#9ca3af; font-size:.8rem; }
+        .search-input { padding:7px 13px 7px 30px; border:1.5px solid #e5e7eb; border-radius:20px; font-size:.82rem; outline:none; width:200px; }
+        .search-input:focus { border-color:#7c3aed; }
+
+        .section-hdr { font-size:.95rem; font-weight:700; color:#374151; margin:0 0 14px; display:flex; align-items:center; gap:8px; }
+        .count-pill { padding:2px 9px; border-radius:20px; font-size:.72rem; font-weight:700; color:#fff; }
+
+        .ach-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(265px,1fr)); gap:15px; }
+
+        .ach-card { background:#fff; border-radius:16px; overflow:hidden; box-shadow:0 2px 14px rgba(0,0,0,.07); border:2px solid transparent; transition:all .3s; }
+        .ach-card:hover { transform:translateY(-4px); box-shadow:0 12px 28px rgba(0,0,0,.12); }
+        .ach-card.unlocked { border-color:#7c3aed; }
+        .ach-card.locked   { opacity:.55; filter:grayscale(.5); }
+
+        .ach-top { padding:20px 20px 12px; display:flex; gap:14px; align-items:flex-start; }
+        .ach-icon { width:56px; height:56px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:1.65rem; flex-shrink:0; }
+        .unlocked .ach-icon { background:linear-gradient(135deg,rgba(124,58,237,.13),rgba(76,29,149,.09)); }
+        .locked   .ach-icon { background:#f3f4f6; }
+        .ach-meta { flex:1; min-width:0; }
+        .ach-name { font-weight:700; font-size:.93rem; color:#111827; margin-bottom:3px; line-height:1.35; }
+        .ach-desc { font-size:.77rem; color:#6b7280; line-height:1.5; }
+        .ach-tags { margin-top:8px; display:flex; gap:5px; flex-wrap:wrap; }
+        .tag { padding:2px 9px; border-radius:20px; font-size:.67rem; font-weight:700; }
+        .tag-common    { background:#f3f4f6; color:#6b7280; }
+        .tag-rare      { background:#dbeafe; color:#1d4ed8; }
+        .tag-epic      { background:#ede9fe; color:#6d28d9; }
+        .tag-legendary { background:#fef3c7; color:#d97706; }
+        .tag-cat { background:#f0fdf4; color:#166534; }
+
+        .ach-bot { padding:0 20px 18px; }
+        .prog-row { display:flex; justify-content:space-between; font-size:.72rem; color:#9ca3af; margin-bottom:5px; }
+        .prog-bar { background:#e5e7eb; border-radius:99px; height:6px; overflow:hidden; }
+        .prog-fill { height:100%; border-radius:99px; transition:width .7s ease; }
+        .unlocked-row { display:flex; align-items:center; gap:6px; font-size:.75rem; color:#7c3aed; font-weight:700; margin-bottom:8px; }
+        .reward-row { display:flex; gap:7px; margin-top:9px; }
+        .chip { padding:3px 9px; border-radius:20px; font-size:.73rem; font-weight:700; }
+        .chip-xp   { background:#ede9fe; color:#6d28d9; }
+        .chip-gems { background:#fef3c7; color:#d97706; }
+
+        .empty-state { grid-column:1/-1; text-align:center; padding:50px 20px; color:#9ca3af; }
+        .empty-state i { font-size:2.5rem; display:block; margin-bottom:12px; opacity:.35; }
+
+        .section-block { margin-bottom:28px; }
+
+        @media(max-width:768px){
+            .page-container { padding:15px; }
+            .page-title h1 { font-size:1.6rem; }
+            .ach-grid { grid-template-columns:1fr; }
+            .search-input { width:100%; }
+            .search-wrap { width:100%; margin-left:0; }
+        }
+    </style>
+</head>
+<body>
+    <div id="sidebarContainer"></div>
+    <div class="main-content">
+        <header class="top-header">
+            <div class="header-left">
+                <button class="mobile-menu-toggle" onclick="toggleMobileSidebar()"><i class="fas fa-bars"></i></button>
+                <h1>Achievements</h1>
+            </div>
+            <div class="header-right"><div id="notificationContainer"></div></div>
+        </header>
+
+        <div class="page-container">
+
+            <!-- Header -->
+            <div class="page-header">
+                <div class="header-content">
+                    <div class="page-title-section">
+                        <div class="page-icon">🏆</div>
+                        <div class="page-title">
+                            <h1>Achievements & Medals</h1>
+                            <p>Unlock badges and track your progress</p>
+                        </div>
+                    </div>
+                    <div class="unlock-badge">
+                        <div class="big-num" id="unlockCount">—</div>
+                        <div class="small-txt">Unlocked</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-row">
+                <div class="stat-card"><div class="stat-val purple" id="statTotal">—</div><div class="stat-lbl">Total</div></div>
+                <div class="stat-card"><div class="stat-val purple" id="statUnlocked">—</div><div class="stat-lbl">Unlocked</div></div>
+                <div class="stat-card"><div class="stat-val amber"  id="statXP">—</div><div class="stat-lbl">XP Earned</div></div>
+                <div class="stat-card"><div class="stat-val amber"  id="statGems">—</div><div class="stat-lbl">Gems Earned</div></div>
+                <div class="stat-card"><div class="stat-val green"  id="statPct">—</div><div class="stat-lbl">Completion</div></div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-bar">
+                <div class="filter-grp">
+                    <span class="filter-lbl">Category</span>
+                    <button class="filter-btn active" data-cat="all"          onclick="fCat('all',this)">All</button>
+                    <button class="filter-btn"         data-cat="streak"       onclick="fCat('streak',this)">🔥 Streak</button>
+                    <button class="filter-btn"         data-cat="productivity" onclick="fCat('productivity',this)">✅ Productivity</button>
+                    <button class="filter-btn"         data-cat="academic"     onclick="fCat('academic',this)">🎓 Academic</button>
+                    <button class="filter-btn"         data-cat="social"       onclick="fCat('social',this)">👥 Social</button>
+                    <button class="filter-btn"         data-cat="special"      onclick="fCat('special',this)">⭐ Special</button>
+                </div>
+                <div class="filter-sep"></div>
+                <div class="filter-grp">
+                    <span class="filter-lbl">Rarity</span>
+                    <button class="filter-btn" data-rarity="all"       onclick="fRarity('all',this)">All</button>
+                    <button class="filter-btn" data-rarity="common"    onclick="fRarity('common',this)">Common</button>
+                    <button class="filter-btn" data-rarity="rare"      onclick="fRarity('rare',this)">Rare</button>
+                    <button class="filter-btn" data-rarity="epic"      onclick="fRarity('epic',this)">Epic</button>
+                    <button class="filter-btn" data-rarity="legendary" onclick="fRarity('legendary',this)">Legendary</button>
+                </div>
+                <div class="filter-sep"></div>
+                <div class="filter-grp">
+                    <span class="filter-lbl">Status</span>
+                    <button class="filter-btn" data-status="all"      onclick="fStatus('all',this)">All</button>
+                    <button class="filter-btn" data-status="unlocked" onclick="fStatus('unlocked',this)">Unlocked</button>
+                    <button class="filter-btn" data-status="locked"   onclick="fStatus('locked',this)">Locked</button>
+                </div>
+                <div class="search-wrap">
+                    <i class="fas fa-search"></i>
+                    <input class="search-input" type="text" placeholder="Search..." oninput="fSearch(this.value)">
+                </div>
+            </div>
+
+            <!-- Unlocked -->
+            <div class="section-block" id="secUnlocked">
+                <div class="section-hdr">
+                    <i class="fas fa-check-circle" style="color:#7c3aed"></i>
+                    Unlocked
+                    <span class="count-pill" style="background:#7c3aed" id="cntUnlocked">0</span>
+                </div>
+                <div class="ach-grid" id="gridUnlocked">
+                    <div class="empty-state"><i class="fas fa-spinner fa-spin"></i>Loading...</div>
+                </div>
+            </div>
+
+            <!-- In Progress -->
+            <div class="section-block" id="secProgress">
+                <div class="section-hdr">
+                    <i class="fas fa-hourglass-half" style="color:#f59e0b"></i>
+                    In Progress
+                    <span class="count-pill" style="background:#f59e0b" id="cntProgress">0</span>
+                </div>
+                <div class="ach-grid" id="gridProgress"></div>
+            </div>
+
+            <!-- Locked -->
+            <div class="section-block" id="secLocked">
+                <div class="section-hdr">
+                    <i class="fas fa-lock" style="color:#9ca3af"></i>
+                    Locked
+                    <span class="count-pill" style="background:#9ca3af" id="cntLocked">0</span>
+                </div>
+                <div class="ach-grid" id="gridLocked"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/sidebar-component.js"></script>
+    <script src="js/notification-component.js"></script>
+    <script>
+    if (!api.isAuthenticated()) { window.location.href = 'login.html'; }
+
+    let all = [], activeCat='all', activeRarity='all', activeStatus='all', searchQ='';
+
+    const RCOL  = { common:'#6b7280', rare:'#3b82f6', epic:'#8b5cf6', legendary:'#f59e0b' };
+    const RLBL  = { common:'Common', rare:'Rare', epic:'Epic', legendary:'Legendary' };
+    const CLBL  = { streak:'🔥 Streak', productivity:'✅ Productivity', academic:'🎓 Academic', social:'👥 Social', special:'⭐ Special' };
+    const RORD  = { legendary:0, epic:1, rare:2, common:3 };
+
+    async function init() {
+        const user = api.getUser();
+        SidebarComponent.inject('achievements', user);
+        NotificationComponent.inject('notificationContainer');
+        NotificationComponent.loadNotifications();
+        NotificationComponent.startAutoRefresh();
+        await load();
+    }
+
+    async function load() {
+        try {
+            const res = await api.getAchievements();
+            all = (res.success ? res.data||[] : []).map(a => ({
+                ...a,
+                progress:    a.currentProgress ?? a.userProgress?.progress?.current ?? 0,
+                requirement: a.targetProgress  ?? a.userProgress?.progress?.target  ?? a.criteria?.value ?? 1,
+                reward:      a.rewards || a.reward || { xp:0, gems:0 },
+                unlocked:    !!(a.isCompleted || a.userProgress?.isCompleted),
+                unlockedAt:  a.unlockedAt || a.userProgress?.unlockedAt || null,
+            }));
+            stats();
+            render();
+        } catch(e) {
+            document.getElementById('gridUnlocked').innerHTML =
+                '<div class="empty-state" style="color:#ef4444"><i class="fas fa-exclamation-circle"></i>Failed to load</div>';
+        }
+    }
+
+    function stats() {
+        const u   = all.filter(a => a.unlocked);
+        const xp  = u.reduce((s,a)=>s+(a.reward?.xp||0),0);
+        const gm  = u.reduce((s,a)=>s+(a.reward?.gems||0),0);
+        const pct = all.length ? Math.round(u.length/all.length*100) : 0;
+        const f   = v => typeof utils!=='undefined' ? utils.formatNumber(v) : v;
+        document.getElementById('unlockCount').textContent  = u.length+'/'+all.length;
+        document.getElementById('statTotal').textContent    = all.length;
+        document.getElementById('statUnlocked').textContent = u.length;
+        document.getElementById('statXP').textContent       = f(xp)+' XP';
+        document.getElementById('statGems').textContent     = f(gm)+'💎';
+        document.getElementById('statPct').textContent      = pct+'%';
+    }
+
+    function filtered() {
+        let l = [...all];
+        if (activeCat    !=='all') l = l.filter(a=>a.category===activeCat);
+        if (activeRarity !=='all') l = l.filter(a=>a.rarity===activeRarity);
+        if (activeStatus ==='unlocked') l = l.filter(a=>a.unlocked);
+        if (activeStatus ==='locked')   l = l.filter(a=>!a.unlocked);
+        if (searchQ) l = l.filter(a=>(a.name||'').toLowerCase().includes(searchQ)||(a.description||'').toLowerCase().includes(searchQ));
+        return l;
+    }
+
+    function render() {
+        const l   = filtered();
+        const un  = l.filter(a=>a.unlocked);
+        const ip  = l.filter(a=>!a.unlocked && a.progress>0);
+        const lk  = l.filter(a=>!a.unlocked && a.progress===0);
+        const srt = arr=>[...arr].sort((a,b)=>(RORD[a.rarity]||3)-(RORD[b.rarity]||3));
+
+        document.getElementById('cntUnlocked').textContent = un.length;
+        document.getElementById('cntProgress').textContent = ip.length;
+        document.getElementById('cntLocked').textContent   = lk.length;
+
+        paintGrid('gridUnlocked', srt(un), 'No unlocked achievements yet – keep going!', '#7c3aed');
+        paintGrid('gridProgress', srt(ip),  'No achievements in progress', '#f59e0b');
+        paintGrid('gridLocked',   srt(lk),  'No locked achievements', '#9ca3af');
+    }
+
+    function paintGrid(id, list, emptyMsg, color) {
+        const el = document.getElementById(id);
+        if (!list.length) {
+            el.innerHTML = `<div class="empty-state" style="color:${color}80"><i class="fas fa-medal"></i>${emptyMsg}</div>`;
+            return;
+        }
+        el.innerHTML = list.map(a=>{
+            const req  = Math.max(1, a.requirement);
+            const prog = Math.min(req, a.progress||0);
+            const pct  = Math.min(100, Math.round(prog/req*100));
+            const col  = RCOL[a.rarity]||'#6b7280';
+            const date = a.unlockedAt ? new Date(a.unlockedAt).toLocaleDateString('en-GB') : null;
+            return `
+            <div class="ach-card ${a.unlocked?'unlocked':'locked'}">
+                <div class="ach-top">
+                    <div class="ach-icon">${a.icon||'🏅'}</div>
+                    <div class="ach-meta">
+                        <div class="ach-name">${a.name||''}</div>
+                        <div class="ach-desc">${a.description||''}</div>
+                        <div class="ach-tags">
+                            <span class="tag tag-${a.rarity||'common'}">${RLBL[a.rarity]||a.rarity||''}</span>
+                            ${a.category?`<span class="tag tag-cat">${CLBL[a.category]||a.category}</span>`:''}
+                        </div>
+                    </div>
+                </div>
+                <div class="ach-bot">
+                    ${a.unlocked
+                        ? `<div class="unlocked-row"><i class="fas fa-check-circle"></i>Unlocked${date?' · '+date:''}</div>`
+                        : `<div class="prog-row"><span>Progress: ${prog}/${req}</span><span>${pct}%</span></div>
+                           <div class="prog-bar"><div class="prog-fill" style="background:${col};width:0" data-w="${pct}"></div></div>`
+                    }
+                    <div class="reward-row">
+                        ${a.reward?.xp  ?`<span class="chip chip-xp">⚡ ${a.reward.xp} XP</span>`:''}
+                        ${a.reward?.gems?`<span class="chip chip-gems">💎 ${a.reward.gems} Gems</span>`:''}
+                    </div>
+                </div>
+            </div>`;
+        }).join('');
+        setTimeout(()=>{
+            el.querySelectorAll('.prog-fill[data-w]').forEach(b=>{ b.style.width=b.dataset.w+'%'; });
+        },80);
+    }
+
+    function fCat(v,b)    { activeCat=v;    document.querySelectorAll('[data-cat]').forEach(x=>x.classList.remove('active'));    b.classList.add('active'); render(); }
+    function fRarity(v,b) { activeRarity=v; document.querySelectorAll('[data-rarity]').forEach(x=>x.classList.remove('active')); b.classList.add('active'); render(); }
+    function fStatus(v,b) { activeStatus=v; document.querySelectorAll('[data-status]').forEach(x=>x.classList.remove('active')); b.classList.add('active'); render(); }
+    function fSearch(q)   { searchQ=q.toLowerCase().trim(); render(); }
+    function toggleMobileSidebar() { document.querySelector('.sidebar')?.classList.toggle('open'); }
+
+    init();
+    </script>
+</body>
+</html>
